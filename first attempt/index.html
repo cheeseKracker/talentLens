@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>TalentMetric AI — Prototype</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="logo">TalentMetric AI</div>
+    <nav class="nav">Projects | Settings</nav>
+  </header>
+
+  <main class="container">
+    <!-- Screen 1: Job Intake -->
+    <section id="screen1" class="screen active">
+      <div class="card intake">
+        <label class="label">Paste Job Description</label>
+        <textarea id="jobDesc" placeholder="Paste the full text here..."></textarea>
+
+        <div class="toggle-row">
+          <div>Search Mode</div>
+          <div class="toggle">
+            <button data-mode="low">Low Stakes</button>
+            <button data-mode="high" class="selected">High Stakes</button>
+          </div>
+        </div>
+
+        <div class="grid-2x2">
+          <input placeholder="Target Salary">
+          <input placeholder="Location">
+          <input placeholder="Years of Exp">
+          <input placeholder="Department">
+        </div>
+
+        <button id="analyzeBtn" class="primary full">Analyze Requirements</button>
+      </div>
+    </section>
+
+    <!-- Screen 2: Logic Tuner -->
+    <section id="screen2" class="screen">
+      <div class="two-col">
+        <aside class="left">
+          <h3>AI-Extracted Must-Haves</h3>
+          <ul class="checks">
+            <li>✓ 8+ Years PM</li>
+            <li>✓ Cross-functional leadership</li>
+            <li>✓ Fintech/Payments</li>
+          </ul>
+        </aside>
+        <div class="right">
+          <h3>The Rules</h3>
+          <label>Priority Companies (tags)</label>
+          <div class="tags">Google · Stripe · PayPal</div>
+
+          <label>Exclude Companies</label>
+          <div class="tags muted">Competitor X</div>
+
+          <label>Education Tier</label>
+          <select>
+            <option>Tier 1 Only</option>
+            <option>Tier 1 + 2</option>
+          </select>
+
+          <div class="sliders">
+            <label>Experience <span class="percent">30%</span></label>
+            <div class="bar"><div style="width:30%"></div></div>
+            <label>Domain Knowledge <span class="percent">60%</span></label>
+            <div class="bar"><div style="width:60%"></div></div>
+            <label>Education <span class="percent">10%</span></label>
+            <div class="bar"><div style="width:10%"></div></div>
+          </div>
+
+          <div class="footer-actions">
+            <button id="toQuestions" class="primary">Next: Generate Questions</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Screen 3: Candidate Dashboard -->
+    <section id="screen3" class="screen">
+      <div class="dashboard">
+        <aside class="sidebar">
+          <h4>Filters</h4>
+          <label><input type="checkbox"> Hide Salary Mismatch</label>
+          <label><input type="checkbox"> Hide Legal Flags</label>
+        </aside>
+        <div class="table-wrap">
+          <table class="candidates">
+            <thead><tr><th>Rank</th><th>Candidate</th><th>Grade</th><th>Why?</th><th>YoE</th><th>College</th><th>Salary</th></tr></thead>
+            <tbody>
+              <tr data-id="david"><td>01</td><td>David Chen</td><td class="grade">98</td><td>Ex-Stripe. Managed Global Rails.</td><td>9y</td><td>T1</td><td>$195k</td></tr>
+              <tr data-id="sarah"><td>02</td><td>Sarah J.</td><td class="grade">92</td><td>Ex-Amazon. Strong scale exp.</td><td>10y</td><td>T1</td><td>$200k</td></tr>
+              <tr data-id="alex"><td>03</td><td>Alex L.</td><td class="grade">—</td><td>FLAG: Competitor X employee</td><td>7y</td><td>T2</td><td>$180k</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Screen 4: Deep Dive -->
+    <section id="screen4" class="screen">
+      <div class="split">
+        <div class="left resume">
+          <div class="pdf-mock">Resume Preview (mock)</div>
+        </div>
+        <div class="right card">
+          <h3>Grade Breakdown: 98/100</h3>
+          <div class="gap">
+            <strong>+</strong>
+            <ul><li>Payments domain expert</li><li>Tier 1 Pedigree</li></ul>
+            <strong>-</strong>
+            <ul><li>No physical retail experience (Minor)</li></ul>
+          </div>
+
+          <div class="qa-status">
+            <div>Managed $1B+ GMV? <strong>YES</strong></div>
+            <div>Managed 3+ timezones? <strong>YES</strong></div>
+          </div>
+
+          <div class="actions">
+            <button class="ghost">Reject</button>
+            <button id="moveInterview" class="primary">Move to Interview</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Low-Stakes modal (hidden by default) -->
+    <div id="lowModal" class="modal hidden" aria-hidden="true">
+      <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="lowTitle">
+        <h3 id="lowTitle">Generate Quick Technical Exercise</h3>
+        <p class="muted">Create a short code/technical exercise derived from the pasted Job Description.</p>
+        <label class="label">Assignment Preview</label>
+        <textarea id="assignmentPreview" placeholder="Assignment will appear here..." rows="8"></textarea>
+
+        <div class="modal-actions">
+          <button id="generateAssignment" class="primary">Generate Assignment</button>
+          <button id="rolloutAssignment" class="primary" disabled>Roll Out Assignment</button>
+          <button id="cancelLow" class="ghost">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>

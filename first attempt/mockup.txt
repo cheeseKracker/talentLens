@@ -1,0 +1,87 @@
+To build a high-fidelity "click-through fake" or mock these screens using an LLM (like prompting a UI-generator or a frontend dev tool), you need specific structural details.
+
+Here are the wireframe specifications in **Markdown/Text-based layouts** that an LLM or developer can easily translate into code.
+
+---
+
+### **General Style Guide (B&W)**
+* **Palette:** Background: `#FFFFFF`; Borders/Lines: `#000000` (1px solid); Secondary Background: `#F2F2F2`.
+* **Typography:** Sans-serif (Inter or Helvetica). **Bold** for headers, Regular for body.
+* **Icons:** Use simple 24px stroke icons (Outline style).
+
+---
+
+### **Screen 1: Job Intake & Stakes Selection**
+**Header:** `[Logo] TalentMetric AI | Projects | Settings`
+**Layout:** Single Column, Center-aligned.
+
+* **[Box: 600px]**
+    * **Label:** "Paste Job Description"
+    * **Textarea:** (Placeholder: "Paste the full text here...")
+* **[Toggle Component]**
+    * Label: "Search Mode"
+    * Options: `[ Low Stakes (Volume) ]` | **`[ High Stakes (Precision) ]`** *(Selected)*
+* **[Grid: 2x2]**
+    * Input: "Target Salary" | Input: "Location"
+    * Input: "Years of Exp" | Input: "Department"
+* **[Button: Full Width]**
+    * Text: "Analyze Requirements" (Black background, White text)
+
+---
+
+### **Screen 2: The Logic Tuner (Fine-Grained Rules)**
+**Layout:** Two-Column (Left: 40% Extraction / Right: 60% Tuning).
+
+* **Left Panel (Extracted Data):**
+    * Header: "AI-Extracted Must-Haves"
+    * Checklist: `[x] 8+ Years PM`, `[x] Cross-functional leadership`, `[x] Fintech/Payments`.
+* **Right Panel (The Rules):**
+    * **Section 1: Inclusions/Exclusions**
+        * Input: "Priority Companies" (Tags: Google, Stripe, PayPal)
+        * Input: "Exclude Companies" (Tags: Competitor X)
+    * **Section 2: Pedigree**
+        * Dropdown: "Education Tier" (Selected: Tier 1 Only)
+    * **Section 3: Weighting Sliders**
+        * `Experience: [---o---------] 30%`
+        * `Domain Knowledge: [---------o---] 60%`
+        * `Education: [---o---------] 10%`
+* **Footer:** `[Button: Next: Generate Questions]`
+
+---
+
+### **Screen 3: Candidate Dashboard (The Matrix)**
+**Layout:** Sidebar Left (Filters) / Main Right (Table).
+
+* **Sidebar:**
+    * Title: "Filters"
+    * Checkbox Group: `[ ] Hide Salary Mismatch`, `[ ] Hide Legal Flags`.
+* **Main Table:**
+    * **Columns:** Rank | Candidate | **Grade** | Why? (AI Insight) | YoE | College | Salary
+    * **Row 1:** 01 | **David Chen** | **98** | "Ex-Stripe. Managed Global Rails. Tier 1." | 9y | T1 | $195k
+    * **Row 2:** 02 | **Sarah J.** | **92** | "Ex-Amazon. Strong scale exp. Budget match." | 10y | T1 | $200k
+    * **Row 3:** 03 | **Alex L.** | **--** | "**FLAG:** Current Competitor X employee." | 7y | T2 | $180k
+* **Action:** `[Click on David Chen]`
+
+---
+
+### **Screen 4: Deep Dive (Decision Screen)**
+**Layout:** Split View (50/50).
+
+* **Left Half:** "Resume Preview"
+    * (Mock a PDF document with blocked-out text areas for B&W aesthetic).
+* **Right Half:** "Decision Card"
+    * **Header:** "Grade Breakdown: 98/100"
+    * **Component: Gap Analysis**
+        * List (+): "Payments domain expert," "Tier 1 Pedigree."
+        * List (-): "No experience in physical retail (Minor)."
+    * **Component: Questionnaire Status**
+        * "Managed $1B+ GMV?" -> **YES**
+        * "Managed 3+ timezones?" -> **YES**
+* **Footer Action:**
+    * `[Button: Reject]` (Border only)
+    * `[Button: Move to Interview]` (Solid Black)
+
+---
+
+### **Prompt to give an LLM to generate this UI:**
+> "Generate a clean, professional B&W wireframe for an HR Tech tool using React/Tailwind. The UI should look like a high-end dashboard. Use a strictly monochrome palette (Black, White, Grays). Use 1px borders and ample white space. Create a table with columns for Rank, Name, Score, AI Insight, YoE, and Education. Add a sidebar for filtering. Use 'Inter' font and ensure it looks like a functional prototype for a Product Manager sourcing tool."
