@@ -1,0 +1,3331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TalentLens - AI Recruiting Platform</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      /* ShadCN dark-neutral tokens */
+      --bg-primary:    #09090b;   /* zinc-950 */
+      --bg-secondary:  #09090b;
+      --bg-tertiary:   #18181b;   /* zinc-900 */
+      --bg-card:       #09090b;
+      --border:        #27272a;   /* zinc-800 */
+      --border-hover:  #3f3f46;   /* zinc-700 */
+      --text-primary:  #fafafa;   /* zinc-50  */
+      --text-secondary:#a1a1aa;   /* zinc-400 */
+      --text-muted:    #52525b;   /* zinc-600 */
+      --accent:        #fafafa;   /* primary = near-white in dark mode */
+      --accent-hover:  #e4e4e7;
+      --accent-glow:   rgba(250,250,250,0.08);
+      --success:       #22c55e;
+      --success-bg:    rgba(34,197,94,0.08);
+      --warning:       #f59e0b;
+      --warning-bg:    rgba(245,158,11,0.08);
+      --danger:        #ef4444;
+      --gradient-1:    none;      /* no gradients in shadcn */
+      --shadow-lg:     0 8px 30px -4px rgba(0,0,0,0.5);
+      --shadow-glow:   none;
+      --radius:        0.375rem;  /* shadcn default radius */
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .app { min-height: 100vh; display: flex; flex-direction: column; }
+
+    /* ── Header ── */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 2rem;
+      background: var(--bg-secondary);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .logo {
+      font-family: 'Fraunces', serif;
+      font-size: 1.5rem;
+      font-weight: 600;
+      background: var(--gradient-1);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .logo-icon {
+      width: 32px; height: 32px;
+      background: var(--gradient-1);
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .logo-icon svg { width: 18px; height: 18px; fill: white; }
+
+    .profile {
+      display: flex; align-items: center; gap: 0.75rem;
+      padding: 0.5rem 1rem;
+      background: var(--bg-tertiary);
+      border-radius: 100px;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: border-color 0.2s;
+    }
+    .profile:hover { border-color: var(--border-hover); }
+
+    .avatar {
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      background: var(--gradient-1);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 600; font-size: 0.875rem;
+    }
+    .profile-name { font-size: 0.875rem; color: var(--text-secondary); }
+
+    /* ── Progress Bar ── */
+    .progress-bar {
+      display: flex;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 1.25rem 2rem;
+      background: var(--bg-secondary);
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .progress-step {
+      display: flex; align-items: center; gap: 0.5rem;
+      padding: 0.5rem 1rem;
+      background: var(--bg-tertiary);
+      border-radius: 100px;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      transition: all 0.3s ease;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .progress-step.active { background: var(--accent); border-color: var(--accent); color: white; box-shadow: var(--shadow-glow); }
+    .progress-step.completed { background: var(--success-bg); border-color: var(--success); color: var(--success); }
+
+    .step-number {
+      width: 20px; height: 20px;
+      border-radius: 50%;
+      background: var(--bg-card);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 600;
+    }
+    .progress-step.active .step-number { background: rgba(255,255,255,0.2); }
+    .progress-step.completed .step-number { background: var(--success); color: white; }
+
+    /* ── Mode Banner ── */
+    .mode-banner {
+      display: none;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.5rem 2rem;
+      font-size: 0.8125rem;
+      font-weight: 500;
+    }
+    .mode-banner.ic { display: flex; background: rgba(245,158,11,0.08); color: var(--warning); border-bottom: 1px solid rgba(245,158,11,0.2); }
+    .mode-banner.hs { display: flex; background: rgba(99,102,241,0.08); color: var(--accent); border-bottom: 1px solid rgba(99,102,241,0.2); }
+    .mode-dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+
+    /* ── Main ── */
+    .main { flex: 1; padding: 2rem; display: flex; justify-content: center; }
+
+    .screen {
+      display: none;
+      width: 100%;
+      max-width: 1200px;
+      animation: fadeIn 0.4s ease;
+    }
+    .screen.active { display: block; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── Cards ── */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 2rem;
+      margin-bottom: 1.5rem;
+    }
+    .card-header { margin-bottom: 1.5rem; }
+    .card-title { font-family: 'Fraunces', serif; font-size: 1.5rem; font-weight: 600; margin-bottom: 0.5rem; }
+    .card-subtitle { color: var(--text-secondary); font-size: 0.875rem; }
+
+    /* ── Form ── */
+    .form-group { margin-bottom: 1.5rem; }
+    .form-label { display: block; font-size: 0.875rem; font-weight: 500; color: var(--text-secondary); margin-bottom: 0.5rem; }
+    .form-input, .form-textarea {
+      width: 100%; padding: 0.875rem 1rem;
+      background: var(--bg-tertiary); border: 1px solid var(--border);
+      border-radius: 10px; color: var(--text-primary);
+      font-family: inherit; font-size: 0.9375rem;
+      transition: all 0.2s ease;
+    }
+    .form-input:focus, .form-textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-glow); }
+    .form-textarea { min-height: 200px; resize: vertical; }
+    .form-input::placeholder, .form-textarea::placeholder { color: var(--text-muted); }
+
+    /* ── Buttons ── */
+    .btn {
+      padding: 0.875rem 1.5rem;
+      border-radius: 10px;
+      font-family: inherit; font-size: 0.9375rem; font-weight: 500;
+      cursor: pointer; transition: all 0.2s ease; border: none;
+      display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+    }
+    .btn-primary { background: var(--gradient-1); color: white; box-shadow: var(--shadow-glow); }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 0 80px -10px var(--accent-glow); }
+    .btn-secondary { background: var(--bg-tertiary); color: var(--text-primary); border: 1px solid var(--border); }
+    .btn-secondary:hover { background: var(--bg-card); border-color: var(--border-hover); }
+    .btn-success { background: var(--success); color: white; border: none; }
+    .btn-success:hover { transform: translateY(-2px); box-shadow: 0 0 30px -5px rgba(34,197,94,0.4); }
+    .btn-warning { background: var(--warning); color: #000; border: none; }
+    .btn-danger { background: transparent; color: var(--danger); border: 1px solid var(--danger); }
+    .btn-lg { padding: 1rem 2rem; font-size: 1rem; }
+
+    /* ── Segmented Control ── */
+    .segmented-control {
+      display: inline-flex;
+      background: var(--bg-tertiary); border-radius: 10px; padding: 4px;
+      border: 1px solid var(--border);
+    }
+    .segment {
+      padding: 0.625rem 1.25rem; border-radius: 8px;
+      font-size: 0.875rem; font-weight: 500;
+      color: var(--text-muted); cursor: pointer;
+      transition: all 0.2s ease; border: none; background: transparent;
+    }
+    .segment.active { background: var(--accent); color: white; }
+
+    /* ── Grid ── */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1.5rem; }
+    .grid-4 { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 1rem; }
+
+    /* ── Toggles ── */
+    .toggle-group { display: flex; flex-direction: column; gap: 1rem; }
+    .toggle-item {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1rem; background: var(--bg-tertiary);
+      border-radius: 10px; border: 1px solid var(--border);
+    }
+    .toggle-label { font-size: 0.9375rem; }
+    .toggle {
+      width: 48px; height: 26px; background: var(--bg-card);
+      border-radius: 100px; position: relative; cursor: pointer;
+      border: 1px solid var(--border); transition: all 0.2s ease; flex-shrink: 0;
+    }
+    .toggle::after {
+      content: ''; position: absolute;
+      width: 20px; height: 20px; background: var(--text-muted);
+      border-radius: 50%; top: 2px; left: 2px; transition: all 0.2s ease;
+    }
+    .toggle.active { background: var(--accent); border-color: var(--accent); }
+    .toggle.active::after { left: 24px; background: white; }
+
+    /* ── Sliders ── */
+    .slider-group { display: flex; flex-direction: column; gap: 1.5rem; }
+    .slider-item { padding: 1rem; background: var(--bg-tertiary); border-radius: 10px; border: 1px solid var(--border); }
+    .slider-header { display: flex; justify-content: space-between; margin-bottom: 0.75rem; }
+    .slider-label { font-size: 0.9375rem; }
+    .slider-value { color: var(--accent); font-weight: 600; }
+    .slider {
+      width: 100%; height: 6px; background: var(--bg-card);
+      border-radius: 3px; -webkit-appearance: none; appearance: none; cursor: pointer;
+    }
+    .slider::-webkit-slider-thumb {
+      -webkit-appearance: none; width: 18px; height: 18px;
+      background: var(--accent); border-radius: 50%;
+      cursor: pointer; box-shadow: 0 0 10px var(--accent-glow);
+    }
+
+    /* ── Question Items ── */
+    .question-list { display: flex; flex-direction: column; gap: 1rem; }
+    .question-item {
+      display: flex; align-items: center; gap: 1rem;
+      padding: 1rem; background: var(--bg-tertiary);
+      border-radius: 10px; border: 1px solid var(--border);
+    }
+    .ai-badge {
+      padding: 0.25rem 0.5rem; background: var(--gradient-1);
+      border-radius: 6px; font-size: 0.75rem; font-weight: 600; white-space: nowrap;
+    }
+    .question-input {
+      flex: 1; background: transparent; border: none;
+      color: var(--text-primary); font-size: 0.9375rem; font-family: inherit;
+    }
+    .question-input:focus { outline: none; }
+    .delete-btn { color: var(--text-muted); cursor: pointer; transition: color 0.2s; }
+    .delete-btn:hover { color: var(--danger); }
+
+    /* ── Table ── */
+    .table-wrapper { overflow-x: auto; border-radius: 12px; border: 1px solid var(--border); }
+    .table { width: 100%; border-collapse: collapse; }
+    .table th, .table td { padding: 1rem; text-align: left; border-bottom: 1px solid var(--border); }
+    .table th {
+      background: var(--bg-tertiary); font-size: 0.75rem; font-weight: 600;
+      text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted);
+    }
+    .table th.sort-active { color: var(--accent); }
+    .table tr { background: var(--bg-card); transition: all 0.2s ease; cursor: pointer; }
+    .table tr:hover { background: var(--bg-tertiary); }
+    .table tr:last-child td { border-bottom: none; }
+
+    .rank-badge { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 0.75rem; }
+    .rank-1 { background: linear-gradient(135deg, #ffd700, #ffb700); color: #000; }
+    .rank-2 { background: linear-gradient(135deg, #c0c0c0, #a0a0a0); color: #000; }
+    .rank-3 { background: linear-gradient(135deg, #cd7f32, #a0522d); color: white; }
+    .rank-other { background: var(--bg-tertiary); color: var(--text-muted); }
+
+    .score-badge {
+      display: inline-flex; align-items: center;
+      padding: 0.25rem 0.75rem;
+      background: var(--success-bg); color: var(--success);
+      border-radius: 100px; font-weight: 600; font-size: 0.875rem;
+    }
+    .score-badge.warn { background: var(--warning-bg); color: var(--warning); }
+
+    .test-score-large {
+      font-family: 'Fraunces', serif;
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--success);
+    }
+
+    .insight-text { font-size: 0.8125rem; color: var(--text-secondary); max-width: 200px; }
+    .tier-badge { padding: 0.25rem 0.5rem; background: var(--bg-tertiary); border-radius: 6px; font-size: 0.75rem; color: var(--text-secondary); }
+
+    .checkbox {
+      width: 20px; height: 20px; border-radius: 6px;
+      border: 2px solid var(--border); cursor: pointer;
+      transition: all 0.2s ease; display: flex; align-items: center; justify-content: center;
+    }
+    .checkbox.checked { background: var(--accent); border-color: var(--accent); }
+    .checkbox.checked::after { content: '✓'; color: white; font-size: 0.75rem; }
+
+    /* ── Layouts ── */
+    .split-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+    .dashboard-layout { display: grid; grid-template-columns: 260px 1fr; gap: 1.5rem; }
+
+    /* ── Sidebar ── */
+    .filter-sidebar {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 1.5rem;
+      height: fit-content; position: sticky; top: 160px;
+    }
+    .filter-title { font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); margin-bottom: 1rem; }
+    .filter-section { margin-bottom: 1.5rem; }
+    .filter-label { font-size: 0.875rem; margin-bottom: 0.5rem; display: block; }
+    .filter-range { display: flex; align-items: center; gap: 0.5rem; }
+    .filter-input { width: 100%; padding: 0.5rem; background: var(--bg-tertiary); border: 1px solid var(--border); border-radius: 8px; color: var(--text-primary); font-size: 0.875rem; font-family: inherit; }
+    .filter-chips { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+    .filter-chip {
+      padding: 0.375rem 0.75rem; background: var(--bg-tertiary);
+      border: 1px solid var(--border); border-radius: 100px;
+      font-size: 0.75rem; color: var(--text-secondary); cursor: pointer; transition: all 0.2s;
+    }
+    .filter-chip.active { background: var(--accent); border-color: var(--accent); color: white; }
+
+    /* ── Resume ── */
+    .resume-preview { background: var(--bg-tertiary); border-radius: 12px; padding: 2rem; min-height: 400px; }
+    .resume-header { border-bottom: 1px solid var(--border); padding-bottom: 1rem; margin-bottom: 1rem; }
+    .resume-name { font-family: 'Fraunces', serif; font-size: 1.5rem; font-weight: 600; margin-bottom: 0.25rem; }
+    .resume-title { color: var(--text-secondary); }
+    .resume-section { margin-bottom: 1.5rem; }
+    .resume-section-title { font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--accent); margin-bottom: 0.75rem; }
+    .resume-item { margin-bottom: 0.75rem; }
+    .resume-company { font-weight: 500; }
+    .resume-role { font-size: 0.875rem; color: var(--text-secondary); }
+
+    /* ── Scorecard ── */
+    .scorecard { display: flex; flex-direction: column; gap: 1.5rem; }
+    .score-circle {
+      width: 120px; height: 120px; border-radius: 50%;
+      background: conic-gradient(var(--accent) 0deg 345deg, var(--bg-tertiary) 345deg 360deg);
+      display: flex; align-items: center; justify-content: center; margin: 0 auto; position: relative;
+    }
+    .score-circle::before { content: ''; position: absolute; width: 90px; height: 90px; background: var(--bg-card); border-radius: 50%; }
+    .score-number { position: relative; z-index: 1; font-family: 'Fraunces', serif; font-size: 2rem; font-weight: 700; }
+    .score-breakdown { display: flex; flex-direction: column; gap: 0.75rem; }
+    .score-item { display: flex; justify-content: space-between; align-items: center; padding: 0.75rem; background: var(--bg-tertiary); border-radius: 8px; }
+    .score-item-label { font-size: 0.875rem; color: var(--text-secondary); }
+    .score-item-value { font-weight: 600; }
+
+    /* ── Gap Analysis ── */
+    .gap-analysis { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .gap-column { padding: 1rem; background: var(--bg-tertiary); border-radius: 10px; }
+    .gap-title { font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.75rem; }
+    .gap-title.strengths { color: var(--success); }
+    .gap-title.weaknesses { color: var(--warning); }
+    .gap-list { list-style: none; display: flex; flex-direction: column; gap: 0.5rem; }
+    .gap-list li { font-size: 0.875rem; color: var(--text-secondary); display: flex; align-items: flex-start; gap: 0.5rem; }
+    .gap-list li::before { content: '•'; color: var(--text-muted); }
+
+    /* ── Outreach ── */
+    .outreach-editor { background: var(--bg-tertiary); border-radius: 10px; padding: 1rem; min-height: 150px; }
+    .outreach-textarea { width: 100%; min-height: 120px; background: transparent; border: none; color: var(--text-primary); font-family: inherit; font-size: 0.875rem; line-height: 1.6; resize: none; }
+    .outreach-textarea:focus { outline: none; }
+
+    /* ── Action Bar ── */
+    .action-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; }
+    .action-bar h1 { font-family: 'Fraunces', serif; font-size: 1.75rem; }
+    .action-buttons { display: flex; gap: 0.75rem; }
+    .candidate-actions { display: flex; gap: 0.75rem; margin-top: 1.5rem; }
+
+    /* ── View Toggle Tabs ── */
+    .view-tabs {
+      display: flex;
+      gap: 0;
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 4px;
+      margin-bottom: 1.25rem;
+      width: fit-content;
+    }
+    .view-tab {
+      padding: 0.5rem 1.25rem;
+      border-radius: 7px;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      transition: all 0.2s ease;
+    }
+    .view-tab.active {
+      background: var(--bg-card);
+      color: var(--text-primary);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.3);
+    }
+    .view-tab-count {
+      padding: 0.1rem 0.5rem;
+      border-radius: 100px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      background: var(--bg-secondary);
+      color: var(--text-muted);
+    }
+    .view-tab.active .view-tab-count {
+      background: var(--accent);
+      color: white;
+    }
+    .view-tab.shortlisted-tab.active .view-tab-count {
+      background: var(--success);
+    }
+
+    .shortlisted-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.375rem;
+      padding: 0.2rem 0.6rem;
+      background: var(--success-bg);
+      border: 1px solid rgba(34,197,94,0.3);
+      border-radius: 100px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: var(--success);
+      white-space: nowrap;
+    }
+
+    /* ── IC: Assessment Setup ── */
+    .test-library { display: flex; flex-direction: column; gap: 1rem; }
+    .test-card {
+      display: flex; align-items: center; gap: 1rem;
+      padding: 1.25rem; background: var(--bg-tertiary);
+      border-radius: 12px; border: 2px solid var(--border);
+      cursor: pointer; transition: all 0.2s ease;
+    }
+    .test-card:hover { border-color: var(--border-hover); }
+    .test-card.selected { border-color: var(--accent); background: rgba(99,102,241,0.05); }
+    .test-card-icon {
+      width: 44px; height: 44px; border-radius: 10px;
+      background: var(--bg-card); display: flex; align-items: center; justify-content: center;
+      font-size: 1.25rem; flex-shrink: 0;
+    }
+    .test-card-info { flex: 1; }
+    .test-card-name { font-weight: 600; margin-bottom: 0.25rem; }
+    .test-card-meta { font-size: 0.8125rem; color: var(--text-secondary); display: flex; gap: 1rem; }
+    .test-check {
+      width: 22px; height: 22px; border-radius: 50%;
+      border: 2px solid var(--border); flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center; transition: all 0.2s;
+    }
+    .test-card.selected .test-check { background: var(--accent); border-color: var(--accent); }
+    .test-card.selected .test-check::after { content: '✓'; color: white; font-size: 0.75rem; font-weight: 700; }
+
+    .pass-score-row {
+      display: flex; align-items: center; gap: 1.5rem;
+      padding: 1.5rem; background: var(--bg-tertiary);
+      border-radius: 12px; border: 1px solid var(--border);
+    }
+    .pass-score-label { font-size: 1rem; font-weight: 500; }
+    .pass-score-value { font-family: 'Fraunces', serif; font-size: 2rem; font-weight: 700; color: var(--accent); min-width: 70px; }
+    .pass-score-desc { font-size: 0.8125rem; color: var(--text-secondary); }
+    .pass-score-slider { flex: 1; }
+
+    /* ── IC: Sourcing Pull ── */
+    .upload-zone {
+      border: 2px dashed var(--border); border-radius: 16px;
+      padding: 3rem; text-align: center;
+      transition: all 0.2s ease; cursor: pointer; position: relative;
+    }
+    .upload-zone:hover, .upload-zone.drag-over {
+      border-color: var(--accent); background: rgba(99,102,241,0.04);
+    }
+    .upload-icon { font-size: 3rem; margin-bottom: 1rem; }
+    .upload-title { font-family: 'Fraunces', serif; font-size: 1.25rem; margin-bottom: 0.5rem; }
+    .upload-sub { color: var(--text-secondary); font-size: 0.875rem; margin-bottom: 1.5rem; }
+
+    .or-divider { display: flex; align-items: center; gap: 1rem; margin: 1.5rem 0; color: var(--text-muted); font-size: 0.875rem; }
+    .or-divider::before, .or-divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+    .hard-gates { display: flex; flex-direction: column; gap: 0.75rem; }
+    .gate-item {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1rem; background: var(--bg-tertiary);
+      border-radius: 10px; border: 1px solid var(--border);
+    }
+    .gate-left { display: flex; align-items: center; gap: 0.75rem; }
+    .gate-icon { font-size: 1.125rem; }
+    .gate-label { font-weight: 500; }
+    .gate-value { font-size: 0.875rem; color: var(--text-secondary); margin-top: 0.125rem; }
+    .gate-status {
+      display: flex; align-items: center; gap: 0.375rem;
+      font-size: 0.8125rem; color: var(--success); font-weight: 500;
+    }
+
+    .scanning-state { display: none; }
+    .scanning-state.visible { display: block; }
+    .scan-progress { margin-top: 1.5rem; }
+    .scan-bar-bg { background: var(--bg-tertiary); border-radius: 100px; height: 8px; overflow: hidden; margin-bottom: 0.75rem; }
+    .scan-bar-fill { background: var(--gradient-1); height: 100%; border-radius: 100px; transition: width 0.5s ease; }
+    .scan-stats { display: flex; gap: 2rem; }
+    .scan-stat-val { font-family: 'Fraunces', serif; font-size: 1.5rem; font-weight: 700; }
+    .scan-stat-label { font-size: 0.8125rem; color: var(--text-secondary); }
+
+    /* ── Compare Float Bar ── */
+    .compare-bar {
+      position: fixed;
+      bottom: 2rem;
+      left: 50%;
+      transform: translateX(-50%) translateY(120%);
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 0.875rem 1.25rem;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 100px;
+      box-shadow: 0 8px 40px -8px rgba(0,0,0,0.6), 0 0 0 1px rgba(99,102,241,0.15);
+      z-index: 200;
+      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+      white-space: nowrap;
+    }
+    .compare-bar.visible {
+      transform: translateX(-50%) translateY(0);
+    }
+    .compare-avatars {
+      display: flex;
+      gap: -6px;
+    }
+    .compare-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--gradient-1);
+      border: 2px solid var(--bg-card);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.7rem;
+      font-weight: 700;
+      margin-left: -6px;
+    }
+    .compare-avatar:first-child { margin-left: 0; }
+    .compare-bar-label {
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+    }
+    .compare-bar-label strong { color: var(--text-primary); }
+    .compare-bar-divider {
+      width: 1px;
+      height: 20px;
+      background: var(--border);
+    }
+    .compare-clear {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 0.8125rem;
+      cursor: pointer;
+      font-family: inherit;
+      transition: color 0.15s;
+    }
+    .compare-clear:hover { color: var(--danger); }
+
+    /* ── Compare Modal ── */
+    .compare-modal {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      width: 100%;
+      max-width: 900px;
+      max-height: 90vh;
+      overflow-y: auto;
+      animation: scaleIn 0.25s ease;
+      box-shadow: var(--shadow-lg);
+    }
+    .compare-modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1.5rem 2rem;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      background: var(--bg-card);
+      z-index: 1;
+      border-radius: 20px 20px 0 0;
+    }
+    .compare-modal-title {
+      font-family: 'Fraunces', serif;
+      font-size: 1.25rem;
+      font-weight: 600;
+    }
+    .compare-grid {
+      display: grid;
+      grid-template-columns: 180px 1fr 1fr;
+      border-collapse: collapse;
+    }
+    .compare-col-header {
+      padding: 1.25rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+      text-align: center;
+    }
+    .compare-col-header:not(:last-child) { border-right: 1px solid var(--border); }
+    .compare-col-name {
+      font-family: 'Fraunces', serif;
+      font-size: 1.125rem;
+      font-weight: 600;
+      margin-bottom: 0.25rem;
+    }
+    .compare-col-sub { font-size: 0.8125rem; color: var(--text-secondary); }
+    .compare-row-label {
+      padding: 1rem 1.5rem;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      background: var(--bg-tertiary);
+    }
+    .compare-cell {
+      padding: 1rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+      border-left: 1px solid var(--border);
+      font-size: 0.9375rem;
+      display: flex;
+      align-items: center;
+    }
+    .compare-cell.winner {
+      background: rgba(34,197,94,0.05);
+    }
+    .compare-winner-dot {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: var(--success);
+      margin-left: 0.5rem;
+      flex-shrink: 0;
+    }
+    .compare-footer {
+      padding: 1.5rem 2rem;
+      display: flex;
+      gap: 0.75rem;
+      justify-content: flex-end;
+      border-top: 1px solid var(--border);
+    }
+
+    /* ── IC: Score Matrix ── */
+    .matrix-header-note {
+      display: flex; align-items: center; gap: 0.5rem;
+      padding: 0.75rem 1rem;
+      background: var(--warning-bg);
+      border: 1px solid rgba(245,158,11,0.3);
+      border-radius: 10px;
+      margin-bottom: 1rem;
+      font-size: 0.875rem;
+      color: var(--warning);
+    }
+
+    /* ── IC: Decision View ── */
+    .code-block {
+      background: #0d1117; border: 1px solid var(--border);
+      border-radius: 10px; padding: 1.25rem;
+      font-family: 'Monaco', 'Courier New', monospace;
+      font-size: 0.8125rem; line-height: 1.7;
+      color: #e6edf3; overflow-x: auto;
+    }
+    .code-kw { color: #ff7b72; }
+    .code-fn { color: #d2a8ff; }
+    .code-str { color: #a5d6ff; }
+    .code-cm { color: #8b949e; font-style: italic; }
+    .code-num { color: #79c0ff; }
+
+    .ai-eval-item {
+      display: flex; gap: 0.75rem;
+      padding: 0.875rem; background: var(--bg-tertiary);
+      border-radius: 10px; border: 1px solid var(--border); margin-bottom: 0.75rem;
+    }
+    .ai-eval-dot { width: 8px; height: 8px; border-radius: 50%; margin-top: 0.375rem; flex-shrink: 0; }
+    .ai-eval-dot.pass { background: var(--success); }
+    .ai-eval-dot.warn { background: var(--warning); }
+    .ai-eval-text { font-size: 0.875rem; line-height: 1.5; }
+    .ai-eval-label { font-weight: 600; margin-bottom: 0.25rem; }
+    .ai-eval-sub { color: var(--text-secondary); }
+
+    .bulk-invite-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1.25rem 1.5rem;
+      background: linear-gradient(135deg, rgba(99,102,241,0.1), rgba(168,85,247,0.1));
+      border: 1px solid rgba(99,102,241,0.3);
+      border-radius: 14px; margin-top: 1.5rem;
+    }
+    .bulk-invite-info { font-size: 0.9375rem; }
+    .bulk-invite-info strong { color: var(--accent-hover); }
+
+    /* ── Modals ── */
+    .modal-overlay {
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,0.8); backdrop-filter: blur(8px);
+      display: none; align-items: center; justify-content: center;
+      z-index: 1000;
+    }
+    .modal-overlay.active { display: flex; animation: fadeIn 0.3s ease; }
+    .modal {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 20px; padding: 3rem; text-align: center; max-width: 500px;
+      animation: scaleIn 0.3s ease; box-shadow: var(--shadow-lg);
+    }
+    @keyframes scaleIn { from { transform: scale(0.9); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    .success-icon { width: 80px; height: 80px; background: var(--success-bg); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.5rem; }
+    .success-icon svg { width: 40px; height: 40px; stroke: var(--success); }
+    .modal h2 { font-family: 'Fraunces', serif; font-size: 1.75rem; margin-bottom: 1rem; }
+    .modal p { color: var(--text-secondary); margin-bottom: 0.5rem; }
+    .time-saved { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.5rem 1rem; background: var(--accent-glow); border-radius: 100px; color: var(--accent); font-weight: 600; margin: 1rem 0 1.5rem; }
+    .modal-buttons { display: flex; gap: 1rem; justify-content: center; }
+
+    .nav-row { text-align: center; margin-top: 1rem; display: flex; align-items: center; justify-content: center; gap: 0.75rem; }
+
+    @media (max-width: 1024px) {
+      .grid-3, .split-layout, .dashboard-layout { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 768px) {
+      .grid-2, .grid-4 { grid-template-columns: 1fr; }
+      .header { padding: 1rem; }
+      .main { padding: 1rem; }
+    }
+
+    /* ── Custom Filter Modal ── */
+    .cf-modal {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 2rem;
+      width: 100%;
+      max-width: 560px;
+      max-height: 90vh;
+      overflow-y: auto;
+      animation: scaleIn 0.25s ease;
+      box-shadow: var(--shadow-lg);
+    }
+    .cf-modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 1.75rem;
+    }
+    .cf-modal-title {
+      font-family: 'Fraunces', serif;
+      font-size: 1.375rem;
+      font-weight: 600;
+    }
+    .cf-modal-sub {
+      font-size: 0.8125rem;
+      color: var(--text-secondary);
+      margin-top: 0.25rem;
+    }
+    .cf-close {
+      width: 32px; height: 32px;
+      border-radius: 8px;
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1rem;
+      flex-shrink: 0;
+      transition: all 0.15s;
+    }
+    .cf-close:hover { color: var(--text-primary); border-color: var(--border-hover); }
+
+    .cf-rules { display: flex; flex-direction: column; gap: 0.75rem; margin-bottom: 1.25rem; }
+
+    .cf-rule {
+      display: flex;
+      align-items: center;
+      gap: 0.625rem;
+      padding: 0.875rem 1rem;
+      background: var(--bg-tertiary);
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      animation: fadeIn 0.2s ease;
+    }
+    .cf-rule-num {
+      width: 22px; height: 22px;
+      border-radius: 50%;
+      background: var(--bg-card);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.7rem; font-weight: 700;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+    .cf-select {
+      flex: 1;
+      padding: 0.5rem 0.75rem;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.875rem;
+      cursor: pointer;
+      transition: border-color 0.2s;
+      appearance: none;
+      -webkit-appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236a6a7a' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 0.625rem center;
+      padding-right: 2rem;
+    }
+    .cf-select:focus { outline: none; border-color: var(--accent); }
+
+    .cf-value-input {
+      width: 90px;
+      padding: 0.5rem 0.75rem;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.875rem;
+      flex-shrink: 0;
+      transition: border-color 0.2s;
+    }
+    .cf-value-input:focus { outline: none; border-color: var(--accent); }
+    .cf-value-input[style*="none"] { display: none; }
+
+    .cf-rule-delete {
+      width: 28px; height: 28px;
+      border-radius: 6px;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.875rem;
+      transition: all 0.15s;
+      flex-shrink: 0;
+    }
+    .cf-rule-delete:hover { background: rgba(239,68,68,0.1); border-color: var(--danger); color: var(--danger); }
+
+    .cf-add-rule {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.625rem 1rem;
+      background: transparent;
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.875rem;
+      cursor: pointer;
+      width: 100%;
+      transition: all 0.2s;
+      margin-bottom: 1.5rem;
+    }
+    .cf-add-rule:hover { border-color: var(--accent); color: var(--accent); background: rgba(99,102,241,0.04); }
+
+    .cf-footer {
+      display: flex;
+      gap: 0.75rem;
+      justify-content: flex-end;
+      padding-top: 1.25rem;
+      border-top: 1px solid var(--border);
+    }
+
+    /* ── Active Filters Row ── */
+    .active-filters-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+      min-height: 0;
+    }
+    .active-filter-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.375rem;
+      padding: 0.3rem 0.75rem;
+      background: rgba(99,102,241,0.1);
+      border: 1px solid rgba(99,102,241,0.35);
+      border-radius: 100px;
+      font-size: 0.8rem;
+      color: var(--accent-hover);
+      font-weight: 500;
+    }
+    .active-filter-chip button {
+      background: none;
+      border: none;
+      color: var(--accent);
+      cursor: pointer;
+      padding: 0;
+      line-height: 1;
+      font-size: 0.875rem;
+      opacity: 0.6;
+      transition: opacity 0.15s;
+    }
+    .active-filter-chip button:hover { opacity: 1; }
+
+    /* ── Follow-up Question System ── */
+    .question-block {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+
+    .followup-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.375rem;
+      padding: 0.375rem 0.75rem;
+      border-radius: 100px;
+      font-size: 0.75rem;
+      font-weight: 500;
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s;
+      font-family: inherit;
+      flex-shrink: 0;
+    }
+    .followup-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: rgba(99,102,241,0.06);
+    }
+
+    /* Connector line between parent and follow-up */
+    .followup-connector {
+      display: flex;
+      align-items: stretch;
+      gap: 0;
+      margin-top: 0;
+    }
+    .followup-line {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 36px;
+      flex-shrink: 0;
+      padding-top: 0;
+    }
+    .followup-line-v {
+      width: 2px;
+      background: var(--border);
+      flex: 1;
+      min-height: 12px;
+    }
+    .followup-line-h {
+      width: 16px;
+      height: 2px;
+      background: var(--border);
+      align-self: flex-start;
+      margin-top: 22px;
+    }
+
+    .followup-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      flex: 1;
+      padding-top: 0.5rem;
+    }
+
+    .followup-condition-row {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.5rem 0.875rem;
+      background: rgba(99,102,241,0.06);
+      border: 1px solid rgba(99,102,241,0.2);
+      border-radius: 8px;
+      font-size: 0.8125rem;
+    }
+    .followup-condition-label {
+      color: var(--text-muted);
+      font-weight: 500;
+      white-space: nowrap;
+    }
+    .followup-condition-select {
+      padding: 0.25rem 0.625rem;
+      background: var(--bg-card);
+      border: 1px solid rgba(99,102,241,0.3);
+      border-radius: 6px;
+      color: var(--accent-hover);
+      font-family: inherit;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      cursor: pointer;
+      appearance: none;
+      -webkit-appearance: none;
+    }
+    .followup-condition-select:focus { outline: none; }
+
+    /* ── Add Custom Button ── */
+    .add-custom-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.5rem 1rem;
+      background: transparent;
+      border: 1px dashed var(--border);
+      border-radius: 8px;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.8125rem;
+      font-weight: 500;
+      cursor: pointer;
+      width: 100%;
+      justify-content: center;
+      transition: all 0.2s;
+    }
+    .add-custom-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: rgba(99,102,241,0.04);
+    }
+
+    .custom-toggle-item {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.625rem 1rem;
+      background: var(--bg-tertiary);
+      border-radius: 10px;
+      border: 1px solid rgba(99,102,241,0.25);
+      animation: fadeIn 0.2s ease;
+    }
+    .custom-toggle-input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.9375rem;
+    }
+    .custom-toggle-input:focus { outline: none; }
+    .custom-toggle-input::placeholder { color: var(--text-muted); }
+
+    /* ── Favourite Star ── */
+    .fav-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 0.25rem;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 6px;
+      transition: color 0.15s, transform 0.15s;
+    }
+    .fav-btn:hover { color: #f59e0b; transform: scale(1.2); }
+    .fav-btn.active { color: #f59e0b; }
+    .fav-btn.active svg { fill: #f59e0b; }
+    .fav-btn svg { width: 18px; height: 18px; transition: fill 0.15s; }
+
+    .followup-question-item {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.875rem 1rem;
+      background: var(--bg-tertiary);
+      border-radius: 10px;
+      border: 1px solid rgba(99,102,241,0.2);
+      border-left: 3px solid var(--accent);
+      animation: fadeIn 0.25s ease;
+    }
+
+    .followup-badge {
+      padding: 0.2rem 0.5rem;
+      background: rgba(99,102,241,0.15);
+      border: 1px solid rgba(99,102,241,0.3);
+      border-radius: 6px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--accent-hover);
+      white-space: nowrap;
+      letter-spacing: 0.03em;
+    }
+  </style>
+  <style>
+    /* Global sharp corners + light-grey accent override */
+    :root {
+      --accent: #d4d4d8 !important;
+      --accent-hover: #e4e4e7 !important;
+      --accent-glow: rgba(228, 228, 231, 0.2) !important;
+      --warning: #d4d4d8 !important;
+      --warning-bg: rgba(212, 212, 216, 0.1) !important;
+      --success: #d4d4d8 !important;
+      --success-bg: rgba(212, 212, 216, 0.1) !important;
+      --danger: #d4d4d8 !important;
+      /* Surface contrast tweak */
+      --bg-card: #111113 !important;
+      --bg-tertiary: #16161a !important;
+      --bg-secondary: #0c0c10 !important;
+      --border: #2b2b31 !important;
+    }
+
+    *, *::before, *::after {
+      border-radius: 0 !important;
+    }
+
+    /* Explicit: CTA buttons and stepper */
+    .btn,
+    .btn-lg,
+    .progress-step,
+    .step-number,
+    .segmented-control,
+    .segment,
+    .view-tabs,
+    .view-tab {
+      border-radius: 0 !important;
+    }
+
+    .btn-primary,
+    .btn-success,
+    .btn-warning,
+    .segment.active,
+    .progress-step.active,
+    .filter-chip.active,
+    .view-tab.active,
+    .toggle.active,
+    .checkbox.checked,
+    .score-badge,
+    .shortlisted-indicator,
+    .followup-badge,
+    .time-saved {
+      background: #d4d4d8 !important;
+      border-color: #d4d4d8 !important;
+      color: #09090b !important;
+    }
+
+    .btn-danger,
+    .cf-rule-delete:hover,
+    .compare-clear:hover {
+      color: #d4d4d8 !important;
+      border-color: #d4d4d8 !important;
+    }
+  </style>
+  <style>
+    /* Theme override: shadcn neutral + IBM Plex Mono */
+    html, body, button, input, textarea, select {
+      font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace !important;
+    }
+
+    body {
+      background: #09090b !important;
+      color: #fafafa !important;
+      letter-spacing: -0.01em;
+    }
+
+    .logo, .card-title, .action-bar h1, .modal h2, .resume-name, .compare-modal-title, .compare-col-name {
+      font-family: 'IBM Plex Mono', ui-monospace, monospace !important;
+      background: none !important;
+      -webkit-text-fill-color: currentColor !important;
+      color: #fafafa !important;
+    }
+
+    .header, .progress-bar, .mode-banner {
+      background: #09090b !important;
+      border-color: #27272a !important;
+      box-shadow: none !important;
+      border-radius: 0.5rem !important;
+    }
+
+    .card, .filter-sidebar, .table-wrapper, .modal, .cf-modal, .compare-modal {
+      background: #141419 !important;
+      border-color: #27272a !important;
+      box-shadow: none !important;
+      border-radius: 0.5rem !important;
+    }
+
+    .logo-icon, .avatar {
+      background: #18181b !important;
+      border: 1px solid #27272a !important;
+    }
+
+    .logo-icon svg { fill: #fafafa !important; }
+
+    .progress-step, .segment, .btn-secondary, .btn-primary, .btn-warning, .btn-success, .btn-danger,
+    .toggle-item, .slider-item, .question-item, .test-card, .gate-item, .score-item, .gap-column,
+    .filter-chip, .view-tab, .active-filter-chip, .compare-bar {
+      border-radius: 0.375rem !important;
+    }
+
+    .progress-step, .segment, .view-tab, .filter-chip, .btn-secondary, .btn-primary, .btn-warning, .btn-success, .btn-danger {
+      background: #18181b !important;
+      border: 1px solid #27272a !important;
+      color: #a1a1aa !important;
+    }
+    .progress-step.active, .segment.active, .view-tab.active, .filter-chip.active {
+      background: #fafafa !important;
+      color: #09090b !important;
+      border-color: #fafafa !important;
+    }
+    .progress-step.completed {
+      background: #14532d !important;
+      color: #bbf7d0 !important;
+      border-color: #14532d !important;
+    }
+    .step-number { background: #09090b !important; }
+
+    .btn-primary, .btn-success, .btn-warning {
+      background: #fafafa !important;
+      color: #09090b !important;
+      border-color: #fafafa !important;
+      transform: none !important;
+    }
+    .btn-danger {
+      color: #fca5a5 !important;
+      border-color: #7f1d1d !important;
+    }
+
+    .form-input, .form-textarea, .filter-input, .cf-select, .cf-value-input, .custom-toggle-input {
+      background: #18181b !important;
+      border-color: #27272a !important;
+      color: #fafafa !important;
+      border-radius: 0.375rem !important;
+      box-shadow: none !important;
+    }
+    .form-input:focus, .form-textarea:focus, .filter-input:focus, .cf-select:focus, .cf-value-input:focus, .custom-toggle-input:focus {
+      border-color: #fafafa !important;
+      outline: none !important;
+      box-shadow: 0 0 0 1px #fafafa !important;
+    }
+    .form-input::placeholder, .form-textarea::placeholder, .custom-toggle-input::placeholder {
+      color: #71717a !important;
+    }
+
+    .toggle {
+      background: #18181b !important;
+      border-color: #3f3f46 !important;
+    }
+    .toggle::after {
+      background: #71717a !important;
+    }
+    .toggle.active {
+      background: #fafafa !important;
+      border-color: #fafafa !important;
+    }
+    .toggle.active::after {
+      background: #09090b !important;
+    }
+
+    .table th {
+      background: #18181b !important;
+      color: #a1a1aa !important;
+    }
+    .table td {
+      border-bottom-color: #27272a !important;
+    }
+    .table tr {
+      background: #09090b !important;
+    }
+    .table tr:hover {
+      background: #18181b !important;
+    }
+
+    .score-badge, .shortlisted-indicator, .tier-badge, .ai-badge, .followup-badge, .time-saved {
+      background: #18181b !important;
+      color: #fafafa !important;
+      border: 1px solid #27272a !important;
+      box-shadow: none !important;
+    }
+    .score-badge.warn { color: #fbbf24 !important; }
+
+    .rank-1, .rank-2, .rank-3, .rank-other {
+      background: #18181b !important;
+      color: #fafafa !important;
+      border: 1px solid #27272a !important;
+    }
+
+    .matrix-header-note, .bulk-invite-bar, .gate-status, .mode-banner.ic, .mode-banner.hs {
+      background: #18181b !important;
+      border-color: #27272a !important;
+      color: #a1a1aa !important;
+    }
+
+    .code-block {
+      background: #09090b !important;
+      border-color: #27272a !important;
+      color: #e4e4e7 !important;
+    }
+    .code-kw, .code-fn, .code-str, .code-cm, .code-num {
+      color: #d4d4d8 !important;
+      font-style: normal !important;
+    }
+
+    .compare-cell.winner {
+      background: rgba(250,250,250,0.06) !important;
+    }
+    .compare-winner-dot {
+      background: #fafafa !important;
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+
+  <!-- Header -->
+  <header class="header">
+    <div class="logo">
+      <div class="logo-icon">
+        <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+      </div>
+      TalentLens
+    </div>
+    <div class="profile">
+      <div class="avatar">JD</div>
+      <span class="profile-name">Jane Doe</span>
+    </div>
+  </header>
+
+  <!-- Mode Banner -->
+  <div class="mode-banner" id="modeBanner">
+    <span class="mode-dot"></span>
+    <span id="modeBannerText"></span>
+  </div>
+
+  <!-- Progress Bar -->
+  <nav class="progress-bar" id="progressBar">
+    <div class="progress-step active" data-step="1" onclick="navToStep(1)">
+      <span class="step-number">1</span><span id="label1">Intake</span>
+    </div>
+    <div class="progress-step" data-step="2" onclick="navToStep(2)">
+      <span class="step-number">2</span><span id="label2">Requirements</span>
+    </div>
+    <div class="progress-step" data-step="3" onclick="navToStep(3)">
+      <span class="step-number">3</span><span id="label3">Vetting</span>
+    </div>
+    <div class="progress-step" data-step="4" onclick="navToStep(4)">
+      <span class="step-number">4</span><span id="label4">Candidates</span>
+    </div>
+    <div class="progress-step" data-step="5" onclick="navToStep(5)">
+      <span class="step-number">5</span><span id="label5">Deep Dive</span>
+    </div>
+  </nav>
+
+  <main class="main">
+
+    <!-- ════════════════════════════════════════
+         SCREEN 1 — SHARED: Project Intake
+    ════════════════════════════════════════ -->
+    <section class="screen active" id="screen1">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Start a New Search</h2>
+          <p class="card-subtitle">Paste the job description and select the role type to configure the right sourcing flow.</p>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Job Description</label>
+          <textarea class="form-textarea" id="jdTextarea" placeholder="Paste the full job description here...">We are looking for a Product Analyst to join our Growth team. You will work closely with PMs and engineers to analyze product metrics, build dashboards, and run A/B tests.
+
+Key responsibilities:
+- Build and maintain analytics dashboards in Tableau and Looker
+- Write complex SQL queries to extract and analyze data
+- Design and analyze A/B experiments to measure feature impact
+- Communicate findings to cross-functional stakeholders
+
+Requirements:
+- 1–3 years of experience in a data/analytics role
+- Strong SQL skills (joins, window functions, CTEs)
+- Experience with Tableau or equivalent BI tools
+- Python for data analysis is a plus
+- Salary range: $90,000–$120,000</textarea>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Role Type</label>
+          <div class="segmented-control" id="modeToggle">
+            <button class="segment active" id="segIC" onclick="selectMode('ic')">IC</button>
+            <button class="segment" id="segHS" onclick="selectMode('hs')">High Stakes</button>
+          </div>
+          <p style="margin-top:0.5rem; font-size:0.8125rem; color:var(--text-secondary);" id="modeDesc">
+            Individual contributor role — automated skill-testing funnel, score-first ranking.
+          </p>
+        </div>
+
+        <div class="grid-4">
+          <div class="form-group">
+            <label class="form-label">Job Title</label>
+            <input type="text" class="form-input" id="jobTitle" value="Product Analyst">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Department</label>
+            <input type="text" class="form-input" value="Growth">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Salary Range</label>
+            <input type="text" class="form-input" value="$90,000 – $120,000">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Location</label>
+            <input type="text" class="form-input" value="New York, NY (Remote OK)">
+          </div>
+        </div>
+
+        <button class="btn btn-primary btn-lg" onclick="advanceFromScreen1()">
+          Analyze Requirements
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- ════════════════════════════════════════
+         HIGH STAKES — Screen 2: Requirements
+    ════════════════════════════════════════ -->
+    <section class="screen" id="hs-screen2">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Attributes and its weightage</h2>
+          <p class="card-subtitle">Breakdown by Workex, Pedigree, and Misc with adjustable weightage.</p>
+        </div>
+        <div class="toggle-group" id="attributesWeightageList">
+          <div style="font-size:0.75rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.04em;">Workex</div>
+          <div class="slider-item">
+            <div class="slider-header"><span class="slider-label">Years of Experience</span><span class="slider-value">35%</span></div>
+            <input type="range" class="slider" min="0" max="100" value="35" oninput="this.previousElementSibling.querySelector('.slider-value').textContent=this.value+'%'">
+          </div>
+          <div class="slider-item">
+            <div class="slider-header"><span class="slider-label">Relevant Years of Experience</span><span class="slider-value">30%</span></div>
+            <input type="range" class="slider" min="0" max="100" value="30" oninput="this.previousElementSibling.querySelector('.slider-value').textContent=this.value+'%'">
+          </div>
+          <div class="slider-item">
+            <div class="slider-header"><span class="slider-label">Has done items mentioned in JD</span><span class="slider-value">20%</span></div>
+            <input type="range" class="slider" min="0" max="100" value="20" oninput="this.previousElementSibling.querySelector('.slider-value').textContent=this.value+'%'">
+          </div>
+          <div class="slider-item">
+            <div class="slider-header"><span class="slider-label">Skills</span><span class="slider-value">25%</span></div>
+            <input type="range" class="slider" min="0" max="100" value="25" oninput="this.previousElementSibling.querySelector('.slider-value').textContent=this.value+'%'">
+          </div>
+          <div class="slider-item">
+            <div class="slider-header"><span class="slider-label">YOE in each skill</span><span class="slider-value">18%</span></div>
+            <div style="display:flex; gap:0.5rem; margin-bottom:0.6rem;">
+              <input type="text" class="form-input" placeholder="Custom skill (e.g., Carrier Negotiation)" value="Global Logistics">
+              <button class="btn btn-secondary" style="padding:0.45rem 0.75rem;" onclick="this.previousElementSibling.value=''">Clear</button>
+            </div>
+            <input type="range" class="slider" min="0" max="100" value="18" oninput="this.previousElementSibling.previousElementSibling.querySelector('.slider-value').textContent=this.value+'%'">
+          </div>
+
+          <div style="font-size:0.75rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.04em; margin-top:0.25rem;">Pedigree</div>
+          <div class="slider-item">
+            <div class="slider-header"><span class="slider-label">College</span><span class="slider-value">22%</span></div>
+            <input type="range" class="slider" min="0" max="100" value="22" oninput="this.previousElementSibling.querySelector('.slider-value').textContent=this.value+'%'">
+          </div>
+          <div class="slider-item">
+            <div class="slider-header"><span class="slider-label">Past Companies</span><span class="slider-value">24%</span></div>
+            <input type="range" class="slider" min="0" max="100" value="24" oninput="this.previousElementSibling.querySelector('.slider-value').textContent=this.value+'%'">
+          </div>
+          <div class="slider-item">
+            <div class="slider-header"><span class="slider-label">Median tenure</span><span class="slider-value">16%</span></div>
+            <input type="range" class="slider" min="0" max="100" value="16" oninput="this.previousElementSibling.querySelector('.slider-value').textContent=this.value+'%'">
+          </div>
+
+          <div style="font-size:0.75rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.04em; margin-top:0.25rem;">Misc</div>
+          <div class="toggle-item">
+            <span class="toggle-label">WFH</span>
+            <div class="toggle active" onclick="this.classList.toggle('active')"></div>
+          </div>
+          <div class="toggle-item">
+            <span class="toggle-label">Can relocate</span>
+            <div class="toggle" onclick="this.classList.toggle('active')"></div>
+          </div>
+          <div class="toggle-item">
+            <span class="toggle-label">Diversity hiring</span>
+            <div class="toggle" onclick="this.classList.toggle('active')"></div>
+          </div>
+        </div>
+        <button class="add-custom-btn" onclick="addCustomAttributeWeightage()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+          Add Custom
+        </button>
+      </div>
+      <div class="nav-row">
+        <button class="btn btn-secondary" onclick="goToScreen(1)">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg> Back
+        </button>
+        <button class="btn btn-primary btn-lg" onclick="goToScreen(3)">
+          Define Vetting Questions
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- HIGH STAKES — Screen 3: Vetting -->
+    <section class="screen" id="hs-screen3">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Contextual Vetting Questions</h2>
+          <p class="card-subtitle">AI-generated questions based on the role requirements. Edit, add your own, or attach a boolean follow-up.</p>
+        </div>
+        <div class="question-list" id="hsQuestionList">
+
+          <div class="question-block" id="qblock-1">
+            <div class="question-item">
+              <span class="ai-badge">AI</span>
+              <input type="text" class="question-input" value="Have you managed product teams across multiple global time zones?">
+              <button class="followup-btn" onclick="addFollowUp('qblock-1')" title="Add follow-up question">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                Follow-up
+              </button>
+              <span class="delete-btn" onclick="document.getElementById('qblock-1').remove()">✕</span>
+            </div>
+          </div>
+
+          <div class="question-block" id="qblock-2">
+            <div class="question-item">
+              <span class="ai-badge">AI</span>
+              <input type="text" class="question-input" value="What scale of logistics operations have you worked with (daily shipments/MAU)?">
+              <button class="followup-btn" onclick="addFollowUp('qblock-2')" title="Add follow-up question">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                Follow-up
+              </button>
+              <span class="delete-btn" onclick="document.getElementById('qblock-2').remove()">✕</span>
+            </div>
+          </div>
+
+          <div class="question-block" id="qblock-3">
+            <div class="question-item">
+              <span class="ai-badge">AI</span>
+              <input type="text" class="question-input" value="Describe a time you drove significant cost reduction through product changes.">
+              <button class="followup-btn" onclick="addFollowUp('qblock-3')" title="Add follow-up question">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                Follow-up
+              </button>
+              <span class="delete-btn" onclick="document.getElementById('qblock-3').remove()">✕</span>
+            </div>
+          </div>
+
+          <div class="question-block" id="qblock-4">
+            <div class="question-item">
+              <span class="ai-badge">AI</span>
+              <input type="text" class="question-input" value="How do you prioritize features when multiple stakeholders have competing needs?">
+              <button class="followup-btn" onclick="addFollowUp('qblock-4')" title="Add follow-up question">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                Follow-up
+              </button>
+              <span class="delete-btn" onclick="document.getElementById('qblock-4').remove()">✕</span>
+            </div>
+          </div>
+
+        </div>
+        <button class="btn btn-secondary" style="margin-top:1rem;" onclick="addHSQuestion()">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+          Add Question
+        </button>
+      </div>
+      <div class="nav-row">
+        <button class="btn btn-secondary" onclick="goToScreen(2)">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg> Back
+        </button>
+        <button class="btn btn-primary btn-lg" onclick="goToScreen(4)">
+          Begin Candidate Sourcing
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- HIGH STAKES — Screen 4: Split Candidates + Deep Dive -->
+    <section class="screen" id="hs-screen4">
+      <div class="action-bar">
+        <h1>PM (Global Logistics) — Candidates</h1>
+        <div class="action-buttons">
+          <button class="btn btn-secondary">Export CSV</button>
+          <button class="btn btn-primary" onclick="shortlistSelected()">Shortlist Selected</button>
+        </div>
+      </div>
+
+      <div class="view-tabs">
+        <button class="view-tab active" id="hs-tab-all" onclick="setHSView('all')">
+          All Applicants
+          <span class="view-tab-count">142</span>
+        </button>
+        <button class="view-tab shortlisted-tab" id="hs-tab-shortlisted" onclick="setHSView('shortlisted')">
+          Shortlisted
+          <span class="view-tab-count">2</span>
+        </button>
+      </div>
+
+      <div id="hsSplitLayout" style="display:grid; grid-template-columns: 1fr; gap:1rem;">
+        <div>
+          <div class="table-wrapper">
+            <table class="table">
+            <thead>
+              <tr>
+                <th style="width:40px;"></th>
+                <th style="width:36px;"></th>
+                <th>Rank</th>
+                <th>Candidate</th>
+                <th>Score</th>
+                <th>YoE</th>
+                <th>College</th>
+                <th>Salary</th>
+                <th>Why? (AI Insight)</th>
+                <th>X Factor</th>
+              </tr>
+            </thead>
+            <tbody id="hs-tbody">
+              <!-- All Applicants rows -->
+              <tr class="hs-row-all" onclick="selectHSCandidate(0)">
+                <td><div class="checkbox" onclick="event.stopPropagation();this.classList.toggle('checked');onCheckboxToggle(this,'hs',0)"></div></td>
+                <td><button class="fav-btn" onclick="event.stopPropagation();this.classList.toggle('active');this.querySelector('svg').setAttribute('fill',this.classList.contains('active')?'#f59e0b':'none')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button></td>
+                <td><div class="rank-badge rank-1">1</div></td>
+                <td><strong>Sarah Jenkins</strong></td>
+                <td><span class="score-badge">96</span></td>
+                <td>10</td><td><span class="tier-badge">Tier 1</span></td><td>$190k</td>
+                <td><span class="insight-text">Ex-Google PM, led global logistics platform at scale.</span></td>
+                <td><span class="insight-text">Built a cross-region incident model that cut disruption resolution time by 38%.</span></td>
+              </tr>
+              <tr class="hs-row-all hs-row-shortlisted" onclick="selectHSCandidate(1)">
+                <td><div class="checkbox" onclick="event.stopPropagation();this.classList.toggle('checked');onCheckboxToggle(this,'hs',1)"></div></td>
+                <td><button class="fav-btn" onclick="event.stopPropagation();this.classList.toggle('active');this.querySelector('svg').setAttribute('fill',this.classList.contains('active')?'#f59e0b':'none')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button></td>
+                <td><div class="rank-badge rank-2">2</div></td>
+                <td>
+                  <strong>David Chen</strong>
+                  <div style="margin-top:0.25rem;"><span class="shortlisted-indicator">✓ Shortlisted</span></div>
+                </td>
+                <td><span class="score-badge">94</span></td>
+                <td>12</td><td><span class="tier-badge">Tier 1</span></td><td>$205k</td>
+                <td><span class="insight-text">Amazon veteran, scaled supply chain ops to 50M daily packages.</span></td>
+                <td><span class="insight-text">Rare operator + product hybrid with direct P&L ownership.</span></td>
+              </tr>
+              <tr class="hs-row-all hs-row-shortlisted" onclick="selectHSCandidate(2)">
+                <td><div class="checkbox" onclick="event.stopPropagation();this.classList.toggle('checked');onCheckboxToggle(this,'hs',2)"></div></td>
+                <td><button class="fav-btn" onclick="event.stopPropagation();this.classList.toggle('active');this.querySelector('svg').setAttribute('fill',this.classList.contains('active')?'#f59e0b':'none')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button></td>
+                <td><div class="rank-badge rank-3">3</div></td>
+                <td>
+                  <strong>Maria Rodriguez</strong>
+                  <div style="margin-top:0.25rem;"><span class="shortlisted-indicator">✓ Shortlisted</span></div>
+                </td>
+                <td><span class="score-badge">91</span></td>
+                <td>9</td><td><span class="tier-badge">Tier 1</span></td><td>$185k</td>
+                <td><span class="insight-text">Stripe PM, strong technical background, global team experience.</span></td>
+                <td><span class="insight-text">Excellent executive communication with strong systems thinking.</span></td>
+              </tr>
+              <tr class="hs-row-all" onclick="selectHSCandidate(3)">
+                <td><div class="checkbox" onclick="event.stopPropagation();this.classList.toggle('checked');onCheckboxToggle(this,'hs',3)"></div></td>
+                <td><button class="fav-btn" onclick="event.stopPropagation();this.classList.toggle('active');this.querySelector('svg').setAttribute('fill',this.classList.contains('active')?'#f59e0b':'none')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button></td>
+                <td><div class="rank-badge rank-other">4</div></td>
+                <td><strong>James Wilson</strong></td>
+                <td><span class="score-badge">88</span></td>
+                <td>8</td><td><span class="tier-badge">Tier 2</span></td><td>$175k</td>
+                <td><span class="insight-text">Meta logistics lead, strong stakeholder management skills.</span></td>
+                <td><span class="insight-text">Known for resolving high-conflict cross-functional prioritization.</span></td>
+              </tr>
+              <tr class="hs-row-all" onclick="selectHSCandidate(4)">
+                <td><div class="checkbox" onclick="event.stopPropagation();this.classList.toggle('checked');onCheckboxToggle(this,'hs',4)"></div></td>
+                <td><button class="fav-btn" onclick="event.stopPropagation();this.classList.toggle('active');this.querySelector('svg').setAttribute('fill',this.classList.contains('active')?'#f59e0b':'none')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button></td>
+                <td><div class="rank-badge rank-other">5</div></td>
+                <td><strong>Emily Park</strong></td>
+                <td><span class="score-badge">85</span></td>
+                <td>8</td><td><span class="tier-badge">Tier 1</span></td><td>$170k</td>
+                <td><span class="insight-text">Shopify PM, excellent data-driven approach, rapid career growth.</span></td>
+                <td><span class="insight-text">Strong experimentation culture with fast product iteration cycles.</span></td>
+              </tr>
+              <tr class="hs-row-all" onclick="selectHSCandidate(5)">
+                <td><div class="checkbox" onclick="event.stopPropagation();this.classList.toggle('checked');onCheckboxToggle(this,'hs',5)"></div></td>
+                <td><button class="fav-btn" onclick="event.stopPropagation();this.classList.toggle('active');this.querySelector('svg').setAttribute('fill',this.classList.contains('active')?'#f59e0b':'none')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button></td>
+                <td><div class="rank-badge rank-other">6</div></td>
+                <td><strong>Amir Hassan</strong></td>
+                <td><span class="score-badge">82</span></td>
+                <td>7</td><td><span class="tier-badge">Tier 2</span></td><td>$225k</td>
+                <td><span class="insight-text">Salesforce PM, good ops experience, salary slightly over range.</span></td>
+                <td><span class="insight-text">Deep enterprise rollout experience across regulated markets.</span></td>
+              </tr>
+              <tr class="hs-row-all" onclick="selectHSCandidate(6)">
+                <td><div class="checkbox" onclick="event.stopPropagation();this.classList.toggle('checked');onCheckboxToggle(this,'hs',6)"></div></td>
+                <td><button class="fav-btn" onclick="event.stopPropagation();this.classList.toggle('active');this.querySelector('svg').setAttribute('fill',this.classList.contains('active')?'#f59e0b':'none')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button></td>
+                <td><div class="rank-badge rank-other">7</div></td>
+                <td><strong>Priya Nair</strong></td>
+                <td><span class="score-badge">79</span></td>
+                <td>9</td><td><span class="tier-badge">Tier 1</span></td><td>$180k</td>
+                <td><span class="insight-text">Strong resume but limited logistics-specific exposure.</span></td>
+                <td><span class="insight-text">Top-tier strategic framing and stakeholder narrative skills.</span></td>
+              </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="hsDeepDivePane" style="display:none; flex-direction:column; gap:1rem;">
+          <div class="card">
+            <h3 class="card-title" style="margin-bottom:1rem;">JD Match Radar</h3>
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:0.75rem; align-items:center;">
+              <svg viewBox="0 0 220 220" style="width:100%; max-width:260px; margin:0 auto;">
+                <polygon points="110,20 190,70 190,150 110,200 30,150 30,70" fill="none" stroke="var(--border)" stroke-width="1"/>
+                <polygon points="110,40 172,78 172,142 110,180 48,142 48,78" fill="none" stroke="var(--border)" stroke-width="1"/>
+                <polygon points="110,58 158,87 158,133 110,162 62,133 62,87" fill="none" stroke="var(--border)" stroke-width="1"/>
+                <polygon points="110,72 146,94 146,126 110,148 74,126 74,94" fill="none" stroke="var(--border)" stroke-width="1"/>
+                <polygon points="110,86 134,101 134,119 110,134 86,119 86,101" fill="none" stroke="var(--border)" stroke-width="1"/>
+                <polygon points="110,34 166,82 158,138 110,170 58,130 65,78" fill="rgba(212,212,216,0.3)" stroke="var(--accent)" stroke-width="2"/>
+                <text x="108" y="14" fill="var(--text-secondary)" font-size="9">Workex</text>
+                <text x="194" y="70" fill="var(--text-secondary)" font-size="9">Leadership</text>
+                <text x="190" y="156" fill="var(--text-secondary)" font-size="9">Skills</text>
+                <text x="106" y="212" fill="var(--text-secondary)" font-size="9">Pedigree</text>
+                <text x="2" y="156" fill="var(--text-secondary)" font-size="9">Mobility</text>
+                <text x="2" y="70" fill="var(--text-secondary)" font-size="9">Culture</text>
+              </svg>
+              <div style="font-size:0.82rem; color:var(--text-secondary); line-height:1.6;">
+                <div><strong style="color:var(--text-primary);">Overall Match:</strong> 96/100</div>
+                <div>Workex: 98</div>
+                <div>Pedigree: 94</div>
+                <div>Skills: 96</div>
+                <div>Leadership Scope: 92</div>
+                <div>Mobility / WFH Fit: 90</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3 class="card-title" style="margin-bottom:1rem;">Resume Details</h3>
+            <div style="display:flex; flex-direction:column; gap:0.9rem;">
+              <div style="padding:0.8rem; background:var(--bg-tertiary); border:1px solid var(--border);">
+                <div style="font-size:0.78rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.04em; margin-bottom:0.35rem;">Profile</div>
+                <div style="font-size:0.88rem;">Sarah Jenkins — Senior Product Manager, Global Logistics • San Francisco, CA</div>
+                <div style="font-size:0.82rem; color:var(--text-secondary); margin-top:0.35rem;">10+ years in product leadership across logistics and platform ecosystems.</div>
+              </div>
+
+              <div style="padding:0.8rem; background:var(--bg-tertiary); border:1px solid var(--border);">
+                <div style="font-size:0.78rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.04em; margin-bottom:0.45rem;">Work Experience</div>
+                <div style="font-size:0.86rem; margin-bottom:0.45rem;"><strong>Google</strong> — Senior PM, Cloud Logistics (2019 - Present)</div>
+                <div style="font-size:0.82rem; color:var(--text-secondary); margin-bottom:0.55rem;">Owned global routing roadmap, led cross-functional squads in US/EU/APAC.</div>
+                <div style="font-size:0.86rem; margin-bottom:0.45rem;"><strong>Uber</strong> — PM, Uber Freight (2016 - 2019)</div>
+                <div style="font-size:0.82rem; color:var(--text-secondary); margin-bottom:0.55rem;">Scaled shipper-carrier matching system; improved utilization and on-time SLAs.</div>
+                <div style="font-size:0.86rem; margin-bottom:0.45rem;"><strong>Amazon</strong> — Associate PM, Fulfillment (2014 - 2016)</div>
+                <div style="font-size:0.82rem; color:var(--text-secondary);">Focused on last-mile process optimization and capacity planning tooling.</div>
+              </div>
+
+              <div style="padding:0.8rem; background:var(--bg-tertiary); border:1px solid var(--border);">
+                <div style="font-size:0.78rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.04em; margin-bottom:0.45rem;">Education</div>
+                <div style="font-size:0.86rem; margin-bottom:0.35rem;"><strong>Stanford University</strong> — MBA, Business Administration</div>
+                <div style="font-size:0.86rem;"><strong>UC Berkeley</strong> — BS, Computer Science</div>
+              </div>
+
+              <div style="padding:0.8rem; background:var(--bg-tertiary); border:1px solid var(--border);">
+                <div style="font-size:0.78rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.04em; margin-bottom:0.45rem;">Core Skills</div>
+                <div style="display:flex; flex-wrap:wrap; gap:0.4rem;">
+                  <span class="tier-badge">Global Product Strategy</span>
+                  <span class="tier-badge">Supply Chain Tech</span>
+                  <span class="tier-badge">Cross-Regional Leadership</span>
+                  <span class="tier-badge">Data-driven Roadmapping</span>
+                  <span class="tier-badge">Stakeholder Management</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3 class="card-title" style="margin-bottom:1rem;">Gap Analysis</h3>
+            <div class="gap-analysis">
+              <div class="gap-column">
+                <div class="gap-title strengths">Strengths</div>
+                <ul class="gap-list">
+                  <li>10 years PM experience</li>
+                  <li>Direct logistics platform ownership</li>
+                  <li>Global team leadership</li>
+                </ul>
+              </div>
+              <div class="gap-column">
+                <div class="gap-title weaknesses">Areas to Probe</div>
+                <ul class="gap-list">
+                  <li>Cost reduction metric depth</li>
+                  <li>B2B vs B2C split</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3 class="card-title" style="margin-bottom:1rem;">Vetting Q&A Responses</h3>
+            <div style="display:flex; flex-direction:column; gap:0.6rem;">
+              <div style="padding:0.75rem; background:var(--bg-tertiary); border:1px solid var(--border);">
+                <div style="font-size:0.78rem; color:var(--text-muted); margin-bottom:0.3rem;">Q1: Have you managed product teams across multiple global time zones?</div>
+                <div style="font-size:0.86rem;">Yes — led PM/design/analytics teams across SF, Dublin, and Singapore.</div>
+              </div>
+              <div style="padding:0.75rem; background:var(--bg-tertiary); border:1px solid var(--border);">
+                <div style="font-size:0.78rem; color:var(--text-muted); margin-bottom:0.3rem;">Q2: What scale of logistics operations have you worked with?</div>
+                <div style="font-size:0.86rem;">~3.8M daily shipment events, 24M monthly active users touched.</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3 class="card-title" style="margin-bottom:1rem;">Suggested Outreach</h3>
+            <div class="outreach-editor">
+              <textarea class="outreach-textarea">Hi Sarah,
+
+I came across your profile and was impressed by your global logistics leadership. We are hiring for a PM role with significant ownership across product, operations, and cross-regional execution.
+
+Would you be open to a quick conversation this week?
+
+Best,
+Jane</textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- HIGH STAKES — Screen 5: Deep Dive -->
+    <section class="screen" id="hs-screen5">
+      <div class="action-bar">
+        <h1>Candidate Deep Dive</h1>
+        <button class="btn btn-secondary" onclick="goToScreen(4)">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+          Back to List
+        </button>
+      </div>
+      <div class="split-layout">
+        <div class="card">
+          <h3 class="card-title" style="margin-bottom:1.5rem;">Resume Preview</h3>
+          <div class="resume-preview">
+            <div class="resume-header">
+              <div class="resume-name">Sarah Jenkins</div>
+              <div class="resume-title">Senior Product Manager • San Francisco, CA</div>
+            </div>
+            <div class="resume-section">
+              <div class="resume-section-title">Experience</div>
+              <div class="resume-item"><div class="resume-company">Google • 2019 – Present</div><div class="resume-role">Senior PM, Cloud Logistics</div></div>
+              <div class="resume-item"><div class="resume-company">Uber • 2016 – 2019</div><div class="resume-role">PM, Uber Freight</div></div>
+              <div class="resume-item"><div class="resume-company">Amazon • 2014 – 2016</div><div class="resume-role">Associate PM, Fulfillment</div></div>
+            </div>
+            <div class="resume-section">
+              <div class="resume-section-title">Education</div>
+              <div class="resume-item"><div class="resume-company">Stanford University</div><div class="resume-role">MBA, Business Administration</div></div>
+              <div class="resume-item"><div class="resume-company">UC Berkeley</div><div class="resume-role">BS, Computer Science</div></div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="card">
+            <h3 class="card-title" style="margin-bottom:1.5rem;">JD Match</h3>
+            <div class="scorecard">
+              <div class="score-circle"><span class="score-number">96</span></div>
+              <div class="score-breakdown">
+                <div class="score-item"><span class="score-item-label">Experience (40%)</span><span class="score-item-value">38/40</span></div>
+                <div class="score-item"><span class="score-item-label">Pedigree (25%)</span><span class="score-item-value">25/25</span></div>
+                <div class="score-item"><span class="score-item-label">Skills Match (35%)</span><span class="score-item-value">33/35</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <h3 class="card-title" style="margin-bottom:1rem;">Gap Analysis</h3>
+            <div class="gap-analysis">
+              <div class="gap-column">
+                <div class="gap-title strengths">Strengths</div>
+                <ul class="gap-list">
+                  <li>10 years PM experience</li>
+                  <li>Direct logistics platform ownership</li>
+                  <li>Global team leadership (US, EU, APAC)</li>
+                  <li>Strong technical foundation</li>
+                </ul>
+              </div>
+              <div class="gap-column">
+                <div class="gap-title weaknesses">Areas to Probe</div>
+                <ul class="gap-list">
+                  <li>Cost reduction metrics unclear</li>
+                  <li>B2B vs B2C experience split</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <details open>
+              <summary style="list-style:none; cursor:pointer; display:flex; align-items:center; justify-content:space-between; gap:1rem; margin-bottom:1rem;">
+                <h3 class="card-title" style="margin:0;">Vetting Q&A Responses</h3>
+                <span style="font-size:0.75rem; color:var(--text-muted); border:1px solid var(--border); padding:0.2rem 0.5rem;">Collapsible</span>
+              </summary>
+              <div style="display:flex; flex-direction:column; gap:0.75rem;">
+                <div style="padding:0.875rem; background:var(--bg-tertiary); border:1px solid var(--border);">
+                  <div style="display:flex; align-items:center; justify-content:space-between; gap:0.75rem; margin-bottom:0.35rem;">
+                    <div style="font-size:0.8rem; color:var(--text-muted);">Q1: Have you managed product teams across multiple global time zones?</div>
+                    <span style="font-size:0.72rem; padding:0.12rem 0.45rem; border:1px solid var(--border); color:var(--text-primary);">AI confidence: 96%</span>
+                  </div>
+                  <div style="font-size:0.9rem; color:var(--text-primary);">Yes — currently leading a 14-person PM/design/analytics team distributed across SF, Dublin, and Singapore.</div>
+                </div>
+                <div style="padding:0.875rem; background:var(--bg-tertiary); border:1px solid var(--border);">
+                  <div style="display:flex; align-items:center; justify-content:space-between; gap:0.75rem; margin-bottom:0.35rem;">
+                    <div style="font-size:0.8rem; color:var(--text-muted);">Q2: What scale of logistics operations have you worked with (daily shipments/MAU)?</div>
+                    <span style="font-size:0.72rem; padding:0.12rem 0.45rem; border:1px solid var(--border); color:var(--text-primary);">AI confidence: 93%</span>
+                  </div>
+                  <div style="font-size:0.9rem; color:var(--text-primary);">At Google Commerce Logistics: ~3.8M daily shipment events tracked; tooling touched ~24M monthly active users across partner apps.</div>
+                </div>
+                <div style="padding:0.875rem; background:var(--bg-tertiary); border:1px solid var(--border);">
+                  <div style="display:flex; align-items:center; justify-content:space-between; gap:0.75rem; margin-bottom:0.35rem;">
+                    <div style="font-size:0.8rem; color:var(--text-muted);">Q3: Describe a time you drove significant cost reduction through product changes.</div>
+                    <span style="font-size:0.72rem; padding:0.12rem 0.45rem; border:1px solid var(--border); color:var(--text-primary);">AI confidence: 89%</span>
+                  </div>
+                  <div style="font-size:0.9rem; color:var(--text-primary);">Redesigned carrier-routing logic with data science + ops, reducing failed first-attempt deliveries by 11.6% and lowering last-mile cost per package by 8.9% in two quarters.</div>
+                </div>
+              </div>
+            </details>
+          </div>
+          <div class="card">
+            <h3 class="card-title" style="margin-bottom:1rem;">Suggested Outreach</h3>
+            <div class="outreach-editor">
+              <textarea class="outreach-textarea">Hi Sarah,
+
+I came across your profile and was impressed by your work at Google. We're building a Global Logistics platform and are looking for a PM with your exact background.
+
+Would you be open to a quick chat? The role offers $170–220k, hybrid flexibility, and real ownership.
+
+Best, Jane</textarea>
+            </div>
+          </div>
+          <div class="candidate-actions">
+              <button class="btn btn-success" onclick="showSuccessModal()">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>
+                Shortlist &amp; Send Interview Link
+              </button>
+            <button class="btn btn-danger">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+              Reject
+            </button>
+            <button class="btn btn-primary">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><path d="M22 6l-10 7L2 6"/></svg>
+              Email Candidate
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ════════════════════════════════════════
+         IC — Screen 2: Assessment Setup
+    ════════════════════════════════════════ -->
+    <section class="screen" id="ic-screen2">
+      <div class="grid-2">
+        <!-- Left: Test Library -->
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Assessment Library</h2>
+            <p class="card-subtitle">AI matched these tests to the JD. Select 1–2 mandatory assessments.</p>
+          </div>
+          <div class="test-library">
+            <div class="test-card selected" onclick="this.classList.toggle('selected')">
+              <div class="test-card-icon">🗄️</div>
+              <div class="test-card-info">
+                <div class="test-card-name">SQL: Joins & Window Functions</div>
+                <div class="test-card-meta">
+                  <span>⏱ 25 min</span>
+                  <span>12 questions</span>
+                  <span style="color:var(--accent)">AI Recommended</span>
+                </div>
+              </div>
+              <div class="test-check"></div>
+            </div>
+            <div class="test-card" onclick="this.classList.toggle('selected')">
+              <div class="test-card-icon">📊</div>
+              <div class="test-card-info">
+                <div class="test-card-name">Data Visualization Basics</div>
+                <div class="test-card-meta">
+                  <span>⏱ 20 min</span>
+                  <span>10 questions</span>
+                </div>
+              </div>
+              <div class="test-check"></div>
+            </div>
+            <div class="test-card selected" onclick="this.classList.toggle('selected')">
+              <div class="test-card-icon">🧪</div>
+              <div class="test-card-info">
+                <div class="test-card-name">A/B Testing Fundamentals</div>
+                <div class="test-card-meta">
+                  <span>⏱ 20 min</span>
+                  <span>8 questions</span>
+                  <span style="color:var(--accent)">AI Recommended</span>
+                </div>
+              </div>
+              <div class="test-check"></div>
+            </div>
+            <div class="test-card" onclick="this.classList.toggle('selected')">
+              <div class="test-card-icon">🐍</div>
+              <div class="test-card-info">
+                <div class="test-card-name">Python for Data Analysis</div>
+                <div class="test-card-meta">
+                  <span>⏱ 30 min</span>
+                  <span>15 questions</span>
+                </div>
+              </div>
+              <div class="test-check"></div>
+            </div>
+            <div class="test-card" onclick="this.classList.toggle('selected')">
+              <div class="test-card-icon">📐</div>
+              <div class="test-card-info">
+                <div class="test-card-name">Product Metrics & KPIs</div>
+                <div class="test-card-meta">
+                  <span>⏱ 15 min</span>
+                  <span>10 questions</span>
+                </div>
+              </div>
+              <div class="test-check"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Pass Threshold + Preview -->
+        <div>
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Minimum Passing Score</h2>
+              <p class="card-subtitle">Candidates below this threshold are auto-rejected before review.</p>
+            </div>
+            <div class="pass-score-row">
+              <div>
+                <div class="pass-score-value" id="passScoreDisplay">75%</div>
+                <div class="pass-score-desc">Minimum to advance</div>
+              </div>
+              <div class="pass-score-slider" style="flex:1;">
+                <input type="range" class="slider" min="50" max="95" value="75"
+                  oninput="document.getElementById('passScoreDisplay').textContent=this.value+'%'; document.getElementById('passScoreEst').textContent=Math.round((100-this.value)*1.27)">
+              </div>
+            </div>
+            <p style="margin-top:1rem; font-size:0.875rem; color:var(--text-secondary);">
+              Estimated <strong style="color:var(--text-primary);" id="passScoreEst">32</strong> of 127 candidates will advance at this threshold.
+            </p>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Auto-Funnel Preview</h2>
+              <p class="card-subtitle">What happens when you launch</p>
+            </div>
+            <div class="toggle-group">
+              <div class="toggle-item"><span class="toggle-label">Auto-send test invite on hard gate pass</span><div class="toggle active" onclick="this.classList.toggle('active')"></div></div>
+              <div class="toggle-item"><span class="toggle-label">Auto-reject below minimum score</span><div class="toggle active" onclick="this.classList.toggle('active')"></div></div>
+              <div class="toggle-item"><span class="toggle-label">Mask candidate names during scoring</span><div class="toggle active" onclick="this.classList.toggle('active')"></div></div>
+              <div class="toggle-item"><span class="toggle-label">Notify recruiter when top 10 complete</span><div class="toggle" onclick="this.classList.toggle('active')"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="nav-row">
+        <button class="btn btn-secondary" onclick="goToScreen(1)">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg> Back
+        </button>
+        <button class="btn btn-primary btn-lg" onclick="goToScreen(3)">
+          Set Automated Funnel
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- ════════════════════════════════════════
+         IC — Screen 3: Sourcing Pull
+    ════════════════════════════════════════ -->
+    <section class="screen" id="ic-screen3">
+      <div class="grid-2">
+        <!-- Upload -->
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Import Candidates</h2>
+            <p class="card-subtitle">Bulk upload resumes or sync directly from a LinkedIn Job Posting.</p>
+          </div>
+
+          <div class="upload-zone" id="uploadZone" onclick="simulateScan()">
+            <div class="upload-icon">📂</div>
+            <div class="upload-title">Drop Resumes Here</div>
+            <div class="upload-sub">PDF, DOCX — up to 500 files at once</div>
+            <button class="btn btn-secondary">Browse Files</button>
+          </div>
+
+          <div class="or-divider">or</div>
+
+          <div style="display:flex; gap:0.75rem;">
+            <input type="text" class="form-input" placeholder="Paste LinkedIn Job Posting URL..." style="flex:1;">
+            <button class="btn btn-secondary" onclick="simulateScan()">Sync</button>
+          </div>
+
+          <!-- Scanning animation -->
+          <div class="scanning-state" id="scanningState" style="margin-top:1.5rem;">
+            <div style="display:flex; align-items:center; gap:0.5rem; margin-bottom:1rem; color:var(--accent); font-weight:500;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="animation:spin 1s linear infinite"><path d="M21 12a9 9 0 11-6.219-8.56"/></svg>
+              Scanning resumes & applying hard gates…
+            </div>
+            <div class="scan-bar-bg"><div class="scan-bar-fill" id="scanBar" style="width:0%"></div></div>
+            <div class="scan-stats">
+              <div><div class="scan-stat-val" id="statScanned">0</div><div class="scan-stat-label">Scanned</div></div>
+              <div><div class="scan-stat-val" id="statPassed">0</div><div class="scan-stat-label">Passed Gates</div></div>
+              <div><div class="scan-stat-val" id="statInvited">0</div><div class="scan-stat-label">Invited</div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Hard Gates -->
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Hard Gates</h2>
+            <p class="card-subtitle">Candidates failing any gate are auto-filtered before seeing the test.</p>
+          </div>
+          <div class="hard-gates">
+            <div class="gate-item">
+              <div class="gate-left">
+                <span class="gate-icon">📍</span>
+                <div>
+                  <div class="gate-label">Location</div>
+                  <div class="gate-value">New York, NY or Remote</div>
+                </div>
+              </div>
+              <div class="gate-status">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>
+                Active
+              </div>
+            </div>
+            <div class="gate-item">
+              <div class="gate-left">
+                <span class="gate-icon">💰</span>
+                <div>
+                  <div class="gate-label">Salary Expectation</div>
+                  <div class="gate-value">≤ $120,000</div>
+                </div>
+              </div>
+              <div class="gate-status">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>
+                Active
+              </div>
+            </div>
+            <div class="gate-item">
+              <div class="gate-left">
+                <span class="gate-icon">📅</span>
+                <div>
+                  <div class="gate-label">Years of Experience</div>
+                  <div class="gate-value">1 – 4 years</div>
+                </div>
+              </div>
+              <div class="gate-status">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>
+                Active
+              </div>
+            </div>
+            <div class="gate-item">
+              <div class="gate-left">
+                <span class="gate-icon">🛂</span>
+                <div>
+                  <div class="gate-label">Work Authorization</div>
+                  <div class="gate-value">No sponsorship required</div>
+                </div>
+              </div>
+              <div class="gate-status">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>
+                Active
+              </div>
+            </div>
+          </div>
+
+          <button class="add-custom-btn" style="margin-top:1rem;" onclick="addCustomHardGate()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+            Add Custom Filter
+          </button>
+
+          <div style="margin-top:1.5rem; padding:1rem; background:var(--success-bg); border-radius:10px; border:1px solid rgba(34,197,94,0.2);">
+            <div style="font-size:0.875rem; color:var(--success); font-weight:500; margin-bottom:0.25rem;">✓ Test invitations are automated</div>
+            <div style="font-size:0.8125rem; color:var(--text-secondary);">Candidates who pass all gates immediately receive an email with the assessment link. No manual action needed.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="nav-row">
+        <button class="btn btn-secondary" onclick="goToScreen(2)">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg> Back
+        </button>
+        <button class="btn btn-primary btn-lg" id="launchFunnelBtn" onclick="launchFunnel()">
+          Launch Funnel
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- ════════════════════════════════════════
+         IC — Screen 4: Score-First Matrix
+    ════════════════════════════════════════ -->
+    <section class="screen" id="ic-screen4">
+      <div class="action-bar">
+        <h1>Product Analyst — Score Matrix</h1>
+        <div class="action-buttons">
+          <button class="btn btn-secondary" onclick="openCustomFilter('ic')">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+            Make Custom Filter
+          </button>
+          <button class="btn btn-secondary">Export CSV</button>
+          <button class="btn btn-warning" onclick="bulkInviteModal()">Bulk Invite Top 10</button>
+        </div>
+      </div>
+      <!-- Active custom filters display -->
+      <div class="active-filters-row" id="ic-active-filters"></div>
+
+      <!-- View Toggle -->
+      <div class="view-tabs">
+        <button class="view-tab active" id="ic-tab-all" onclick="setICView('all')">
+          All Applicants
+          <span class="view-tab-count">28</span>
+        </button>
+        <button class="view-tab shortlisted-tab" id="ic-tab-shortlisted" onclick="setICView('shortlisted')">
+          Advanced to Interview
+          <span class="view-tab-count">3</span>
+        </button>
+      </div>
+
+      <div class="matrix-header-note" id="ic-matrix-note">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4m0 4h.01"/></svg>
+        Sorted by <strong style="margin:0 0.25rem;">Test Score</strong> — pedigree and name are hidden until you unlock a candidate.
+        &nbsp;·&nbsp; 32 of 127 candidates passed the hard gates &nbsp;·&nbsp; 28 completed the assessment
+      </div>
+
+      <div class="dashboard-layout">
+        <aside class="filter-sidebar">
+          <h3 class="filter-title">Filters</h3>
+          <div class="filter-section">
+            <label class="filter-label">Min. Test Score</label>
+            <input type="range" class="slider" min="50" max="100" value="80"
+              oninput="document.getElementById('minScoreLabel').textContent=this.value+'%'">
+            <div style="margin-top:0.5rem; font-size:0.875rem; color:var(--accent); font-weight:600;" id="minScoreLabel">80%</div>
+          </div>
+          <div class="filter-section">
+            <label class="filter-label">Resume Match</label>
+            <div class="filter-chips">
+              <span class="filter-chip active" onclick="this.classList.toggle('active')">90%+</span>
+              <span class="filter-chip active" onclick="this.classList.toggle('active')">75–89%</span>
+              <span class="filter-chip" onclick="this.classList.toggle('active')">Below 75%</span>
+            </div>
+          </div>
+          <div class="filter-section">
+            <label class="filter-label">Assessment</label>
+            <div class="filter-chips">
+              <span class="filter-chip active" onclick="this.classList.toggle('active')">SQL</span>
+              <span class="filter-chip active" onclick="this.classList.toggle('active')">A/B Testing</span>
+            </div>
+          </div>
+          <div class="filter-section">
+            <label class="filter-label">YoE</label>
+            <div class="filter-range">
+              <input type="number" class="filter-input" value="1" style="width:60px;">
+              <span>—</span>
+              <input type="number" class="filter-input" value="4" style="width:60px;">
+            </div>
+          </div>
+        </aside>
+
+        <div class="table-wrapper">
+          <table class="table">
+            <thead>
+              <tr>
+                <th style="width:40px;"></th>
+                <th style="width:36px;"></th>
+                <th>Rank</th>
+                <th class="sort-active">Test Score ▼</th>
+                <th>Why? (AI Insight)</th>
+                <th>Resume Match</th>
+                <th>YoE</th>
+                <th>Salary</th>
+              </tr>
+            </thead>
+            <tbody id="ic-tbody">
+              <tr class="ic-row-all ic-row-shortlisted" onclick="goToScreen(5)">
+                <td><div class="checkbox" onclick="event.stopPropagation();this.classList.toggle('checked');onCheckboxToggle(this,'ic',0)"></div></td>
+                <td><button class="fav-btn" onclick="event.stopPropagation();this.classList.toggle('active');this.querySelector('svg').setAttribute('fill',this.classList.contains('active')?'#f59e0b':'none')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button></td>
+                <td><div class="rank-badge rank-1">1</div></td>
+                <td>
+                  <span class="test-score-large">92%</span>
+                  <div style="margin-top:0.25rem;"><span class="shortlisted-indicator">✓ Advanced</span></div>
+                </td>
+                <td><span class="insight-text">Perfect SQL score; clean window functions. A/B test logic was sound.</span></td>
+                <td><span class="score-badge">94%</span></td>
+                <td>2</td><td>$105k</td>
+              </tr>
+              <tr class="ic-row-all ic-row-shortlisted" onclick="goToScreen(5)">
+                <td><div class="checkbox" onclick="event.stopPropagation();this.classList.toggle('checked');onCheckboxToggle(this,'ic',1)"></div></td>
+                <td><button class="fav-btn" onclick="event.stopPropagation();this.classList.toggle('active');this.querySelector('svg').setAttribute('fill',this.classList.contains('active')?'#f59e0b':'none')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button></td>
+                <td><div class="rank-badge rank-2">2</div></td>
+                <td>
+                  <span class="test-score-large">89%</span>
+                  <div style="margin-top:0.25rem;"><span class="shortlisted-indicator">✓ Advanced</span></div>
+                </td>
+                <td><span class="insight-text">Strong SQL, minor gap in statistical significance question.</span></td>
+                <td><span class="score-badge">88%</span></td>
+                <td>3</td><td>$110k</td>
+              </tr>
+              <tr class="ic-row-all ic-row-shortlisted" onclick="goToScreen(5)">
+                <td><div class="checkbox" onclick="event.stopPropagation();this.classList.toggle('checked');onCheckboxToggle(this,'ic',2)"></div></td>
+                <td><button class="fav-btn" onclick="event.stopPropagation();this.classList.toggle('active');this.querySelector('svg').setAttribute('fill',this.classList.contains('active')?'#f59e0b':'none')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button></td>
+                <td><div class="rank-badge rank-3">3</div></td>
+                <td>
+                  <span class="test-score-large">87%</span>
+                  <div style="margin-top:0.25rem;"><span class="shortlisted-indicator">✓ Advanced</span></div>
+                </td>
+                <td><span class="insight-text">Excellent A/B reasoning; SQL joins correct but no window functions.</span></td>
+                <td><span class="score-badge">91%</span></td>
+                <td>2</td><td>$98k</td>
+              </tr>
+              <tr class="ic-row-all" onclick="goToScreen(5)">
+                <td><div class="checkbox" onclick="event.stopPropagation();this.classList.toggle('checked');onCheckboxToggle(this,'ic',3)"></div></td>
+                <td><button class="fav-btn" onclick="event.stopPropagation();this.classList.toggle('active');this.querySelector('svg').setAttribute('fill',this.classList.contains('active')?'#f59e0b':'none')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button></td>
+                <td><div class="rank-badge rank-other">4</div></td>
+                <td><span class="test-score-large">83%</span></td>
+                <td><span class="insight-text">Good SQL; A/B test answer skipped edge case on sample size.</span></td>
+                <td><span class="score-badge">79%</span></td>
+                <td>1</td><td>$92k</td>
+              </tr>
+              <tr class="ic-row-all" onclick="goToScreen(5)">
+                <td><div class="checkbox" onclick="event.stopPropagation();this.classList.toggle('checked');onCheckboxToggle(this,'ic',4)"></div></td>
+                <td><button class="fav-btn" onclick="event.stopPropagation();this.classList.toggle('active');this.querySelector('svg').setAttribute('fill',this.classList.contains('active')?'#f59e0b':'none')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button></td>
+                <td><div class="rank-badge rank-other">5</div></td>
+                <td><span class="test-score-large">81%</span></td>
+                <td><span class="insight-text">Solid fundamentals; some reliance on subqueries over window functions.</span></td>
+                <td><span class="score-badge warn">72%</span></td>
+                <td>2</td><td>$100k</td>
+              </tr>
+              <tr class="ic-row-all" onclick="goToScreen(5)">
+                <td><div class="checkbox" onclick="event.stopPropagation();this.classList.toggle('checked');onCheckboxToggle(this,'ic',5)"></div></td>
+                <td><button class="fav-btn" onclick="event.stopPropagation();this.classList.toggle('active');this.querySelector('svg').setAttribute('fill',this.classList.contains('active')?'#f59e0b':'none')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button></td>
+                <td><div class="rank-badge rank-other">6</div></td>
+                <td><span class="test-score-large">76%</span></td>
+                <td><span class="insight-text">Passed threshold but A/B answer lacked power analysis discussion.</span></td>
+                <td><span class="score-badge warn">68%</span></td>
+                <td>1</td><td>$88k</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ════════════════════════════════════════
+         IC — Screen 5: Decision View
+    ════════════════════════════════════════ -->
+    <section class="screen" id="ic-screen5">
+      <div class="action-bar">
+        <h1>Decision View — Candidate #1</h1>
+        <button class="btn btn-secondary" onclick="goToScreen(4)">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+          Back to Matrix
+        </button>
+      </div>
+
+      <div class="split-layout">
+
+        <!-- Left: Actual Test Answers -->
+        <div>
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">Test Answers</h3>
+              <p class="card-subtitle">SQL: Joins & Window Functions — Q3 of 12</p>
+            </div>
+            <p style="font-size:0.875rem; color:var(--text-secondary); margin-bottom:1rem; line-height:1.6;">
+              <strong style="color:var(--text-primary);">Question:</strong> Given the tables <code style="background:var(--bg-tertiary); padding:0.125rem 0.375rem; border-radius:4px;">orders</code> and <code style="background:var(--bg-tertiary); padding:0.125rem 0.375rem; border-radius:4px;">customers</code>, write a query that returns each customer's name and their running total of order value, sorted by order date.
+            </p>
+            <div class="code-block">
+<span class="code-kw">SELECT</span><br>
+&nbsp;&nbsp;c.customer_name,<br>
+&nbsp;&nbsp;o.order_date,<br>
+&nbsp;&nbsp;o.order_value,<br>
+&nbsp;&nbsp;<span class="code-fn">SUM</span>(o.order_value) <span class="code-kw">OVER</span> (<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="code-kw">PARTITION BY</span> c.customer_id<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="code-kw">ORDER BY</span> o.order_date<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="code-kw">ROWS BETWEEN UNBOUNDED PRECEDING</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="code-kw">AND CURRENT ROW</span><br>
+&nbsp;&nbsp;) <span class="code-kw">AS</span> running_total<br>
+<span class="code-kw">FROM</span> orders o<br>
+<span class="code-kw">JOIN</span> customers c<br>
+&nbsp;&nbsp;<span class="code-kw">ON</span> o.customer_id = c.customer_id<br>
+<span class="code-kw">ORDER BY</span> c.customer_name, o.order_date;<br>
+<span class="code-cm">-- Execution time: 0.4s on sample dataset</span>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">A/B Testing — Q2 of 8</h3>
+              <p class="card-subtitle">Candidate's written answer</p>
+            </div>
+            <div style="background:var(--bg-tertiary); border-radius:10px; padding:1.25rem; font-size:0.875rem; line-height:1.7; color:var(--text-secondary);">
+              "To determine if the new checkout flow is statistically significant, I would use a two-proportion z-test comparing conversion rates between control and variant. I'd set α = 0.05 and calculate the required sample size upfront using power analysis (typically 80% power). The test should run for at least one full business cycle to avoid novelty effects. I'd also check for SRM (Sample Ratio Mismatch) before drawing conclusions."
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: AI Evaluation -->
+        <div>
+          <div class="card">
+            <div class="card-header">
+              <div style="display:flex; align-items:center; justify-content:space-between;">
+                <h3 class="card-title">AI Evaluation</h3>
+                <div style="display:flex; flex-direction:column; align-items:flex-end;">
+                  <span class="test-score-large">92%</span>
+                  <span style="font-size:0.75rem; color:var(--text-muted);">Overall Score</span>
+                </div>
+              </div>
+            </div>
+
+            <div style="margin-bottom:1.25rem;">
+              <div style="font-size:0.75rem; font-weight:600; text-transform:uppercase; letter-spacing:0.05em; color:var(--text-muted); margin-bottom:0.75rem;">SQL Question</div>
+              <div class="ai-eval-item">
+                <div class="ai-eval-dot pass"></div>
+                <div class="ai-eval-text">
+                  <div class="ai-eval-label">Correct use of window functions</div>
+                  <div class="ai-eval-sub">Used ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW — the most precise frame specification. Shows strong understanding beyond basic OVER().</div>
+                </div>
+              </div>
+              <div class="ai-eval-item">
+                <div class="ai-eval-dot pass"></div>
+                <div class="ai-eval-text">
+                  <div class="ai-eval-label">Join logic is correct</div>
+                  <div class="ai-eval-sub">INNER JOIN is appropriate here; candidate avoided a common mistake of using LEFT JOIN unnecessarily.</div>
+                </div>
+              </div>
+              <div class="ai-eval-item">
+                <div class="ai-eval-dot warn"></div>
+                <div class="ai-eval-text">
+                  <div class="ai-eval-label">Minor: No NULL handling</div>
+                  <div class="ai-eval-sub">Didn't account for potential NULL order_value rows with COALESCE — a small but real edge case in production data.</div>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <div style="font-size:0.75rem; font-weight:600; text-transform:uppercase; letter-spacing:0.05em; color:var(--text-muted); margin-bottom:0.75rem;">A/B Testing Question</div>
+              <div class="ai-eval-item">
+                <div class="ai-eval-dot pass"></div>
+                <div class="ai-eval-text">
+                  <div class="ai-eval-label">Correct statistical framework</div>
+                  <div class="ai-eval-sub">Correctly identified two-proportion z-test and mentioned pre-test power analysis. Shows proper methodology.</div>
+                </div>
+              </div>
+              <div class="ai-eval-item">
+                <div class="ai-eval-dot pass"></div>
+                <div class="ai-eval-text">
+                  <div class="ai-eval-label">SRM check mentioned — advanced signal</div>
+                  <div class="ai-eval-sub">Only 18% of candidates at this level mentioned Sample Ratio Mismatch. Strong indicator of real experimentation experience.</div>
+                </div>
+              </div>
+            </div>
+
+            <div style="margin-top:1.5rem; padding:1rem; background:var(--success-bg); border-radius:10px; border:1px solid rgba(34,197,94,0.2);">
+              <div style="font-weight:600; color:var(--success); margin-bottom:0.25rem;">AI Verdict: Strong Pass</div>
+              <div style="font-size:0.875rem; color:var(--text-secondary);">Candidate demonstrates production-ready SQL and solid experimental design thinking. Recommend advancing to technical screen.</div>
+            </div>
+          </div>
+
+          <div class="candidate-actions">
+            <button class="btn btn-success" onclick="showICSuccessModal()">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>
+              Advance to Interview
+            </button>
+            <button class="btn btn-danger">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+              Reject
+            </button>
+          </div>
+
+          <!-- Bulk Invite Bar -->
+          <div class="bulk-invite-bar">
+            <div class="bulk-invite-info">
+              <strong>3 candidates</strong> checked in the matrix.
+              <br><span style="font-size:0.8125rem; color:var(--text-secondary);">Invite all to the next interview round at once.</span>
+            </div>
+            <button class="btn btn-primary" onclick="showICSuccessModal()">
+              Bulk Invite to Interview
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- HS Success Modal -->
+  <div class="modal-overlay" id="successModal">
+    <div class="modal">
+      <div class="success-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+      </div>
+      <h2>David Chen successfully shortlisted</h2>
+      <p>Hiring Manager has been notified via email.</p>
+      <div class="time-saved">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+        Time saved: ~14 hours
+      </div>
+      <div class="modal-buttons">
+        <button class="btn btn-secondary" onclick="closeModal('successModal')">Close</button>
+        <button class="btn btn-primary" onclick="closeModal('successModal'); goToScreen(4);">View All Shortlists</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Compare Float Bar -->
+  <div class="compare-bar" id="compareBar">
+    <div class="compare-avatars" id="compareAvatars"></div>
+    <div class="compare-bar-label" id="compareBarLabel"><strong>2 selected</strong> — ready to compare</div>
+    <div class="compare-bar-divider"></div>
+    <button class="btn btn-primary" style="padding:0.5rem 1.25rem; font-size:0.875rem;" onclick="openCompareModal()">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="18"/><rect x="14" y="3" width="7" height="18"/></svg>
+      Compare
+    </button>
+    <button class="compare-clear" onclick="clearCompareSelection()">✕ Clear</button>
+  </div>
+
+  <!-- Compare Modal -->
+  <div class="modal-overlay" id="compareModal">
+    <div class="compare-modal">
+      <div class="compare-modal-header">
+        <div class="compare-modal-title">Side-by-Side Comparison</div>
+        <button class="cf-close" onclick="closeModal('compareModal')">✕</button>
+      </div>
+      <div class="compare-grid" id="compareGrid">
+        <!-- Injected by JS -->
+      </div>
+      <div class="compare-footer">
+        <button class="btn btn-secondary" onclick="closeModal('compareModal')">Close</button>
+        <button class="btn btn-primary" onclick="closeModal('compareModal'); goToScreen(5);">
+          Open Top Candidate
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Filter Modal -->
+  <div class="modal-overlay" id="customFilterModal">
+    <div class="cf-modal">
+      <div class="cf-modal-header">
+        <div>
+          <div class="cf-modal-title">Make Custom Filter</div>
+          <div class="cf-modal-sub" id="cf-modal-sub">Add rules to refine your candidate list</div>
+        </div>
+        <button class="cf-close" onclick="closeCustomFilter()">✕</button>
+      </div>
+
+      <div class="cf-rules" id="cf-rules-list">
+        <!-- Rules injected by JS -->
+      </div>
+
+      <button class="cf-add-rule" onclick="addFilterRule()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+        Add another rule
+      </button>
+
+      <div class="cf-footer">
+        <button class="btn btn-secondary" onclick="closeCustomFilter()">Cancel</button>
+        <button class="btn btn-secondary" onclick="clearAllFilters()">Clear All</button>
+        <button class="btn btn-primary" onclick="applyCustomFilters()">
+          Apply Filters
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- IC Success Modal -->
+  <div class="modal-overlay" id="icSuccessModal">
+    <div class="modal">
+      <div class="success-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+      </div>
+      <h2>3 candidates invited to interview</h2>
+      <p>Calendar invites sent automatically. No manual scheduling needed.</p>
+      <div class="time-saved">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+        Time saved: ~8 hours of screening
+      </div>
+      <div class="modal-buttons">
+        <button class="btn btn-secondary" onclick="closeModal('icSuccessModal')">Close</button>
+        <button class="btn btn-primary" onclick="closeModal('icSuccessModal'); goToScreen(4);">Back to Matrix</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<style>
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+
+<script>
+  // ── State ──
+  let currentMode = 'ic'; // 'ic' or 'hs'
+  let currentStep = 1;
+
+  const IC_LABELS  = ['Intake', 'Assessment', 'Sourcing', 'Score Matrix', 'Decision'];
+  const HS_LABELS  = ['Intake', 'Requirements', 'Vetting', 'Candidates', 'Deep Dive'];
+
+  // Screens to show per step per mode
+  const SCREEN_MAP = {
+    ic: { 1: 'screen1', 2: 'ic-screen2', 3: 'ic-screen3', 4: 'ic-screen4', 5: 'ic-screen5' },
+    hs: { 1: 'screen1', 2: 'hs-screen2', 3: 'hs-screen3', 4: 'hs-screen4', 5: 'hs-screen5' }
+  };
+
+  const IC_JD_TEXT = `We are looking for a Product Analyst to join our Growth team. You will work closely with PMs and engineers to analyze product metrics, build dashboards, and run A/B tests.
+
+Key responsibilities:
+- Build and maintain analytics dashboards in Tableau and Looker
+- Write complex SQL queries to extract and analyze data
+- Design and analyze A/B experiments to measure feature impact
+- Communicate findings to cross-functional stakeholders
+
+Requirements:
+- 1–3 years of experience in a data/analytics role
+- Strong SQL skills (joins, window functions, CTEs)
+- Experience with Tableau or equivalent BI tools
+- Python for data analysis is a plus
+- Salary range: $90,000–$120,000`;
+
+  const HS_SVP_RESUME_TEXT = `We are hiring a Senior Vice President (SVP), Product to lead our Global Logistics Platform across strategy, roadmap, and execution.
+
+Role Overview:
+The SVP, Product will own the end-to-end product vision for our logistics ecosystem, including fulfillment orchestration, carrier intelligence, and last-mile optimization. This leader will partner closely with Engineering, Operations, Data Science, and Finance to drive long-term platform growth and near-term business outcomes.
+
+Key Responsibilities:
+- Define and execute multi-year product strategy for global logistics and supply chain systems.
+- Lead and mentor a senior product organization (Directors/VPs/Principal PMs) across regions.
+- Own product portfolio performance, including efficiency, reliability, customer impact, and margin contribution.
+- Drive executive alignment with C-suite and Board-level stakeholders on strategic priorities.
+- Translate complex market and operational signals into clear product investment decisions.
+- Champion AI/automation opportunities to improve routing, forecasting, and service quality.
+
+Must-Have Qualifications:
+- 15+ years of product leadership experience, including 5+ years at VP or SVP level.
+- Proven track record building and scaling large, global B2B/B2C logistics platforms.
+- Demonstrated P&L or major KPI ownership in a multi-billion-dollar business context.
+- Strong cross-functional leadership across product, engineering, operations, and finance.
+- Exceptional communication and executive stakeholder management skills.
+
+Preferred Qualifications:
+- Experience in e-commerce, marketplace logistics, transportation, or supply chain tech.
+- Background in data science-driven product decisioning and experimentation at scale.
+- Experience leading globally distributed teams across North America, EMEA, and APAC.
+- MBA or advanced degree in business, engineering, or related field.
+
+Location: San Francisco, CA (Hybrid)
+Compensation: $420,000 - $620,000 total annual compensation (base + bonus + equity)`;
+
+  // ── Mode Selection ──
+  function selectMode(mode) {
+    currentMode = mode;
+    document.getElementById('segIC').classList.toggle('active', mode === 'ic');
+    document.getElementById('segHS').classList.toggle('active', mode === 'hs');
+    const jdTextarea = document.getElementById('jdTextarea');
+
+    const desc = document.getElementById('modeDesc');
+    if (mode === 'ic') {
+      desc.textContent = 'Individual contributor role — automated skill-testing funnel, score-first ranking.';
+      jdTextarea.value = IC_JD_TEXT;
+    } else {
+      desc.textContent = 'Senior / manager role — pedigree-aware scoring, deep-dive analysis, hiring manager loop.';
+      jdTextarea.value = HS_SVP_RESUME_TEXT;
+    }
+  }
+
+  // ── Navigation ──
+  function goToScreen(step) {
+    currentStep = step;
+    const targetId = SCREEN_MAP[currentMode][step];
+
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(targetId).classList.add('active');
+
+    updateProgressBar(step);
+    updateModeBanner();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function navToStep(step) {
+    if (step <= currentStep) goToScreen(step);
+  }
+
+  function advanceFromScreen1() {
+    goToScreen(2);
+  }
+
+  function updateProgressBar(activeStep) {
+    const labels = currentMode === 'ic' ? IC_LABELS : HS_LABELS;
+    for (let i = 1; i <= 5; i++) {
+      document.getElementById('label' + i).textContent = labels[i - 1];
+    }
+
+    // High Stakes flow ends at step 4 (no Deep Dive tab)
+    const step5 = document.querySelector('.progress-step[data-step="5"]');
+    if (step5) {
+      step5.style.display = currentMode === 'hs' ? 'none' : 'flex';
+    }
+
+    document.querySelectorAll('.progress-step').forEach(step => {
+      const n = parseInt(step.dataset.step);
+      step.classList.remove('active', 'completed');
+      if (currentMode === 'hs' && n === 5) return;
+      if (n === activeStep) step.classList.add('active');
+      else if (n < activeStep) step.classList.add('completed');
+    });
+  }
+
+  function updateModeBanner() {
+    const banner = document.getElementById('modeBanner');
+    const text = document.getElementById('modeBannerText');
+    banner.className = 'mode-banner ' + currentMode;
+    if (currentMode === 'ic') {
+      text.textContent = 'IC Flow — Automated Skill-Testing Funnel';
+    } else {
+      text.textContent = 'High Stakes Flow — Pedigree & Deep-Dive Analysis';
+    }
+  }
+
+  // ── HS Helpers ──
+  let qBlockCounter = 100;
+
+  function addHSQuestion() {
+    qBlockCounter++;
+    const id = 'qblock-' + qBlockCounter;
+    const list = document.getElementById('hsQuestionList');
+    const block = document.createElement('div');
+    block.className = 'question-block';
+    block.id = id;
+    block.innerHTML = `
+      <div class="question-item">
+        <span class="ai-badge" style="background:var(--bg-tertiary);color:var(--text-secondary);">Custom</span>
+        <input type="text" class="question-input" placeholder="Enter your question...">
+        <button class="followup-btn" onclick="addFollowUp('${id}')" title="Add follow-up question">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          Follow-up
+        </button>
+        <span class="delete-btn" onclick="document.getElementById('${id}').remove()">✕</span>
+      </div>`;
+    list.appendChild(block);
+    block.querySelector('input').focus();
+  }
+
+  function addFollowUp(blockId) {
+    const block = document.getElementById(blockId);
+
+    // Only allow one follow-up connector per block
+    if (block.querySelector('.followup-connector')) return;
+
+    const fuId = blockId + '-fu';
+    const connector = document.createElement('div');
+    connector.className = 'followup-connector';
+    connector.innerHTML = `
+      <div class="followup-line">
+        <div class="followup-line-v"></div>
+      </div>
+      <div class="followup-group">
+        <div class="followup-condition-row">
+          <span class="followup-condition-label">If answer is</span>
+          <select class="followup-condition-select">
+            <option value="yes">Yes</option>
+            <option value="no">No</option>
+            <option value="true">True</option>
+            <option value="false">False</option>
+            <option value="contains">Contains keyword</option>
+            <option value="gt">Greater than</option>
+            <option value="lt">Less than</option>
+          </select>
+          <span class="followup-condition-label">→ ask:</span>
+        </div>
+        <div class="followup-question-item" id="${fuId}">
+          <span class="followup-badge">FOLLOW-UP</span>
+          <input type="text" class="question-input" placeholder="Enter follow-up question...">
+          <button class="followup-btn" onclick="addNestedFollowUp('${fuId}')" title="Add another follow-up">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            Follow-up
+          </button>
+          <span class="delete-btn" onclick="block_${blockId}_removeFollowup()" id="fu-del-${fuId}">✕</span>
+        </div>
+      </div>`;
+
+    // Wire up the delete to remove the whole connector
+    block.appendChild(connector);
+    document.getElementById('fu-del-' + fuId).onclick = () => connector.remove();
+    connector.querySelector('input').focus();
+  }
+
+  function addNestedFollowUp(parentFuId) {
+    const parentItem = document.getElementById(parentFuId);
+    const existingNested = parentItem.parentElement.querySelector('.followup-nested');
+    if (existingNested) { existingNested.querySelector('input').focus(); return; }
+
+    const nestedId = parentFuId + '-n';
+    const nested = document.createElement('div');
+    nested.className = 'followup-nested';
+    nested.style.cssText = 'margin-top:0.5rem;';
+    nested.innerHTML = `
+      <div class="followup-condition-row" style="margin-bottom:0.5rem;">
+        <span class="followup-condition-label">If answer is</span>
+        <select class="followup-condition-select">
+          <option value="yes">Yes</option>
+          <option value="no">No</option>
+          <option value="contains">Contains keyword</option>
+          <option value="gt">Greater than</option>
+          <option value="lt">Less than</option>
+        </select>
+        <span class="followup-condition-label">→ ask:</span>
+      </div>
+      <div class="followup-question-item" id="${nestedId}">
+        <span class="followup-badge" style="background:rgba(168,85,247,0.15);border-color:rgba(168,85,247,0.3);color:#c084fc;">NESTED</span>
+        <input type="text" class="question-input" placeholder="Enter nested follow-up...">
+        <span class="delete-btn" onclick="this.closest('.followup-nested').remove()">✕</span>
+      </div>`;
+    parentItem.parentElement.appendChild(nested);
+    nested.querySelector('input').focus();
+  }
+
+  function shortlistSelected() {
+    if (document.querySelectorAll('#hs-screen4 .checkbox.checked').length > 0) {
+      showSuccessModal();
+    }
+  }
+
+  function selectHSCandidate(index) {
+    const split = document.getElementById('hsSplitLayout');
+    const pane = document.getElementById('hsDeepDivePane');
+    if (!split || !pane) return;
+
+    split.style.gridTemplateColumns = '30% 70%';
+    pane.style.display = 'flex';
+
+    const rows = document.querySelectorAll('#hs-tbody tr');
+    rows.forEach(r => r.style.outline = 'none');
+    const active = rows[index];
+    if (active) {
+      active.style.outline = '1px solid var(--accent)';
+      active.style.outlineOffset = '-1px';
+    }
+  }
+
+  function showSuccessModal() {
+    document.getElementById('successModal').classList.add('active');
+  }
+
+  // ── IC Helpers ──
+  let scanInterval = null;
+
+  function simulateScan() {
+    const state = document.getElementById('scanningState');
+    state.classList.add('visible');
+    document.getElementById('uploadZone').style.pointerEvents = 'none';
+    document.getElementById('uploadZone').style.opacity = '0.5';
+
+    let progress = 0;
+    const total = 127;
+    clearInterval(scanInterval);
+    scanInterval = setInterval(() => {
+      progress = Math.min(progress + Math.random() * 8, 100);
+      const scanned = Math.round((progress / 100) * total);
+      const passed  = Math.round(scanned * 0.28);
+      const invited = Math.round(passed * 0.9);
+
+      document.getElementById('scanBar').style.width = progress + '%';
+      document.getElementById('statScanned').textContent = scanned;
+      document.getElementById('statPassed').textContent = passed;
+      document.getElementById('statInvited').textContent = invited;
+
+      if (progress >= 100) {
+        clearInterval(scanInterval);
+        document.getElementById('statScanned').textContent = total;
+        document.getElementById('statPassed').textContent = 32;
+        document.getElementById('statInvited').textContent = 29;
+        document.getElementById('launchFunnelBtn').textContent = '';
+        document.getElementById('launchFunnelBtn').innerHTML = `View Score Matrix <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>`;
+      }
+    }, 120);
+  }
+
+  function launchFunnel() {
+    const bar = document.getElementById('scanBar');
+    if (bar.style.width === '100%') {
+      goToScreen(4);
+    } else {
+      simulateScan();
+    }
+  }
+
+  function bulkInviteModal() {
+    document.getElementById('icSuccessModal').classList.add('active');
+  }
+
+  function showICSuccessModal() {
+    document.getElementById('icSuccessModal').classList.add('active');
+  }
+
+  function closeModal(id) {
+    document.getElementById(id).classList.remove('active');
+  }
+
+  // ── Add Custom Must-Have / Bias Filter ──
+  function addCustomMustHave() {
+    const list = document.getElementById('mustHaveList');
+    const item = document.createElement('div');
+    item.className = 'custom-toggle-item';
+    item.innerHTML = `
+      <input type="text" class="custom-toggle-input" placeholder="e.g., B2B SaaS experience…" autofocus>
+      <div class="toggle" onclick="this.classList.toggle('active')" style="flex-shrink:0;"></div>
+      <span class="delete-btn" onclick="this.parentElement.remove()" style="margin-left:0.25rem;">✕</span>`;
+    list.appendChild(item);
+    item.querySelector('input').focus();
+  }
+
+  function addCustomAttributeWeightage() {
+    const list = document.getElementById('attributesWeightageList');
+    const item = document.createElement('div');
+    item.className = 'slider-item';
+    item.innerHTML = `
+      <div class="slider-header">
+        <input type="text" class="custom-toggle-input" placeholder="e.g., Ex-MBB background" autofocus>
+        <span class="slider-value">20%</span>
+      </div>
+      <input type="range" class="slider" min="0" max="100" value="20" oninput="this.previousElementSibling.querySelector('.slider-value').textContent=this.value+'%'">
+      <div style="display:flex; justify-content:flex-end; margin-top:0.5rem;">
+        <span class="delete-btn" onclick="this.closest('.slider-item').remove()">✕</span>
+      </div>`;
+    list.appendChild(item);
+    item.querySelector('input').focus();
+    const slider = item.querySelector('.slider');
+    if (slider) paintSlider(slider);
+  }
+
+  function addCustomHardGate() {
+    const list = document.querySelector('#ic-screen3 .hard-gates');
+    if (!list) return;
+    const item = document.createElement('div');
+    item.className = 'gate-item';
+    item.innerHTML = `
+      <div class="gate-left" style="flex:1;">
+        <span class="gate-icon">⚙️</span>
+        <div style="flex:1;">
+          <input type="text" class="form-input" placeholder="Custom filter name (e.g., Industry Experience)" style="margin-bottom:0.4rem;">
+          <input type="text" class="form-input" placeholder="Rule/value (e.g., 2+ years in FinTech)">
+        </div>
+      </div>
+      <div style="display:flex; align-items:center; gap:0.5rem; margin-left:0.5rem;">
+        <div class="toggle active" onclick="this.classList.toggle('active')"></div>
+        <span class="delete-btn" onclick="this.closest('.gate-item').remove()">✕</span>
+      </div>`;
+    list.appendChild(item);
+    item.querySelector('input').focus();
+  }
+
+  // ── Compare Selection ──
+  const HS_CANDIDATES = [
+    { initials:'SJ', name:'Sarah Jenkins',  sub:'Ex-Google • 10 YoE',  score:'96', yoe:'10', college:'Stanford / Tier 1', salary:'$190k', insight:'Led global logistics platform at scale. Perfect skills match.' },
+    { initials:'DC', name:'David Chen',     sub:'Ex-Amazon • 12 YoE',  score:'94', yoe:'12', college:'MIT / Tier 1',      salary:'$205k', insight:'Scaled supply chain ops to 50M daily packages.' },
+    { initials:'MR', name:'Maria Rodriguez',sub:'Ex-Stripe • 9 YoE',   score:'91', yoe:'9',  college:'Cornell / Tier 1',  salary:'$185k', insight:'Strong technical background, global team experience.' },
+    { initials:'JW', name:'James Wilson',   sub:'Ex-Meta • 8 YoE',     score:'88', yoe:'8',  college:'UCLA / Tier 2',     salary:'$175k', insight:'Strong stakeholder management skills.' },
+    { initials:'EP', name:'Emily Park',     sub:'Ex-Shopify • 8 YoE',  score:'85', yoe:'8',  college:'Yale / Tier 1',     salary:'$170k', insight:'Excellent data-driven approach, rapid career growth.' },
+    { initials:'AH', name:'Amir Hassan',    sub:'Ex-Salesforce • 7 YoE',score:'82', yoe:'7', college:'NYU / Tier 2',      salary:'$225k', insight:'Good ops experience, salary slightly over range.' },
+    { initials:'PN', name:'Priya Nair',     sub:'Consulting • 9 YoE',  score:'79', yoe:'9',  college:'Columbia / Tier 1', salary:'$180k', insight:'Limited logistics-specific exposure.' },
+  ];
+
+  const IC_CANDIDATES = [
+    { initials:'C1', name:'Candidate #1', sub:'Test Score: 92%', score:'92%', yoe:'2', college:'—', salary:'$105k', insight:'Perfect SQL; clean window functions. Sound A/B logic.' },
+    { initials:'C2', name:'Candidate #2', sub:'Test Score: 89%', score:'89%', yoe:'3', college:'—', salary:'$110k', insight:'Strong SQL; minor gap in significance question.' },
+    { initials:'C3', name:'Candidate #3', sub:'Test Score: 87%', score:'87%', yoe:'2', college:'—', salary:'$98k',  insight:'Excellent A/B reasoning; no window functions in SQL.' },
+    { initials:'C4', name:'Candidate #4', sub:'Test Score: 83%', score:'83%', yoe:'1', college:'—', salary:'$92k',  insight:'Good SQL; skipped edge case on sample size.' },
+    { initials:'C5', name:'Candidate #5', sub:'Test Score: 81%', score:'81%', yoe:'2', college:'—', salary:'$100k', insight:'Solid fundamentals; heavy reliance on subqueries.' },
+    { initials:'C6', name:'Candidate #6', sub:'Test Score: 76%', score:'76%', yoe:'1', college:'—', salary:'$88k',  insight:'Passed threshold; weak power analysis discussion.' },
+  ];
+
+  let selectedRows = [];
+
+  function onCheckboxToggle(checkbox, tableId, rowIndex) {
+    const isChecked = checkbox.classList.contains('checked');
+    const entry = { tableId, rowIndex };
+    const existing = selectedRows.findIndex(r => r.tableId === tableId && r.rowIndex === rowIndex);
+
+    if (isChecked && existing === -1) {
+      selectedRows.push(entry);
+    } else if (!isChecked && existing !== -1) {
+      selectedRows.splice(existing, 1);
+    }
+    updateCompareBar();
+  }
+
+  function updateCompareBar() {
+    const bar = document.getElementById('compareBar');
+    const label = document.getElementById('compareBarLabel');
+    const avatars = document.getElementById('compareAvatars');
+    const n = selectedRows.length;
+
+    if (n === 2) {
+      const candidates = selectedRows.map(r => getCandidateData(r));
+      avatars.innerHTML = candidates.map(c =>
+        `<div class="compare-avatar" title="${c.name}">${c.initials}</div>`
+      ).join('');
+      label.innerHTML = `<strong>${candidates[0].name}</strong> vs <strong>${candidates[1].name}</strong>`;
+      bar.classList.add('visible');
+    } else {
+      bar.classList.remove('visible');
+      if (n > 2) {
+        label.innerHTML = `<strong>${n} selected</strong> — select exactly 2 to compare`;
+      }
+    }
+  }
+
+  function getCandidateData({ tableId, rowIndex }) {
+    if (tableId === 'hs') return HS_CANDIDATES[rowIndex];
+    return IC_CANDIDATES[rowIndex];
+  }
+
+  function clearCompareSelection() {
+    selectedRows = [];
+    document.querySelectorAll('.checkbox.checked').forEach(cb => cb.classList.remove('checked'));
+    document.getElementById('compareBar').classList.remove('visible');
+  }
+
+  function openCompareModal() {
+    if (selectedRows.length !== 2) return;
+    const [a, b] = selectedRows.map(r => getCandidateData(r));
+
+    const isIC = selectedRows[0].tableId === 'ic';
+    const scoreLabel = isIC ? 'Test Score' : 'AI Score';
+    const collegeLabel = isIC ? 'Resume Match' : 'College';
+    const aCollege = isIC ? IC_CANDIDATES[selectedRows[0].rowIndex].college : a.college;
+    const bCollege = isIC ? IC_CANDIDATES[selectedRows[1].rowIndex].college : b.college;
+
+    const rows = [
+      { label: scoreLabel,   aVal: a.score,   bVal: b.score,   compare: 'num' },
+      { label: 'Years of Exp', aVal: a.yoe + ' yrs', bVal: b.yoe + ' yrs', compare: 'num_raw', aRaw: parseInt(a.yoe), bRaw: parseInt(b.yoe) },
+      { label: collegeLabel, aVal: a.college,  bVal: b.college, compare: 'none' },
+      { label: 'Salary',     aVal: a.salary,  bVal: b.salary,  compare: 'salary' },
+      { label: 'AI Insight', aVal: a.insight, bVal: b.insight,  compare: 'none' },
+    ];
+
+    function winner(row) {
+      if (row.compare === 'none') return null;
+      if (row.compare === 'num') {
+        const av = parseFloat(row.aVal), bv = parseFloat(row.bVal);
+        return av > bv ? 'a' : bv > av ? 'b' : null;
+      }
+      if (row.compare === 'num_raw') {
+        return row.aRaw > row.bRaw ? 'a' : row.bRaw > row.aRaw ? 'b' : null;
+      }
+      if (row.compare === 'salary') {
+        const av = parseInt(row.aVal.replace(/[^0-9]/g,'')), bv = parseInt(row.bVal.replace(/[^0-9]/g,''));
+        return av < bv ? 'a' : bv < av ? 'b' : null; // lower salary = winner
+      }
+      return null;
+    }
+
+    const headerRow = `
+      <div class="compare-row-label" style="background:var(--bg-secondary);"></div>
+      <div class="compare-col-header">
+        <div class="compare-avatar" style="margin:0 auto 0.75rem;width:44px;height:44px;font-size:0.875rem;">${a.initials}</div>
+        <div class="compare-col-name">${a.name}</div>
+        <div class="compare-col-sub">${a.sub}</div>
+      </div>
+      <div class="compare-col-header">
+        <div class="compare-avatar" style="margin:0 auto 0.75rem;width:44px;height:44px;font-size:0.875rem;background:linear-gradient(135deg,#8b5cf6,#a855f7);">${b.initials}</div>
+        <div class="compare-col-name">${b.name}</div>
+        <div class="compare-col-sub">${b.sub}</div>
+      </div>`;
+
+    const dataRows = rows.map(row => {
+      const w = winner(row);
+      const aWin = w === 'a', bWin = w === 'b';
+      return `
+        <div class="compare-row-label">${row.label}</div>
+        <div class="compare-cell ${aWin ? 'winner' : ''}">${row.aVal}${aWin ? '<div class="compare-winner-dot"></div>' : ''}</div>
+        <div class="compare-cell ${bWin ? 'winner' : ''}">${row.bVal}${bWin ? '<div class="compare-winner-dot"></div>' : ''}</div>`;
+    }).join('');
+
+    document.getElementById('compareGrid').innerHTML = headerRow + dataRows;
+    document.getElementById('compareModal').classList.add('active');
+  }
+
+  // ── Favourite star fill sync ──
+  document.addEventListener('click', e => {
+    const btn = e.target.closest('.fav-btn');
+    if (!btn) return;
+    const svg = btn.querySelector('svg');
+    if (btn.classList.contains('active')) {
+      svg.setAttribute('fill', '#f59e0b');
+    } else {
+      svg.setAttribute('fill', 'none');
+    }
+  });
+
+  // Close on backdrop click
+  document.querySelectorAll('.modal-overlay').forEach(el => {
+    el.addEventListener('click', e => {
+      if (e.target === el) el.classList.remove('active');
+    });
+  });
+
+  // ── View Toggles (Candidates screens) ──
+  function setHSView(view) {
+    const allRows = document.querySelectorAll('.hs-row-all');
+    const shortlistedRows = document.querySelectorAll('.hs-row-shortlisted');
+    const tabAll = document.getElementById('hs-tab-all');
+    const tabShortlisted = document.getElementById('hs-tab-shortlisted');
+
+    if (view === 'all') {
+      allRows.forEach(r => r.style.display = '');
+      tabAll.classList.add('active');
+      tabShortlisted.classList.remove('active');
+    } else {
+      allRows.forEach(r => {
+        r.style.display = r.classList.contains('hs-row-shortlisted') ? '' : 'none';
+      });
+      tabAll.classList.remove('active');
+      tabShortlisted.classList.add('active');
+    }
+  }
+
+  function setICView(view) {
+    const allRows = document.querySelectorAll('.ic-row-all');
+    const tabAll = document.getElementById('ic-tab-all');
+    const tabShortlisted = document.getElementById('ic-tab-shortlisted');
+    const note = document.getElementById('ic-matrix-note');
+
+    if (view === 'all') {
+      allRows.forEach(r => r.style.display = '');
+      tabAll.classList.add('active');
+      tabShortlisted.classList.remove('active');
+      note.style.display = '';
+    } else {
+      allRows.forEach(r => {
+        r.style.display = r.classList.contains('ic-row-shortlisted') ? '' : 'none';
+      });
+      tabAll.classList.remove('active');
+      tabShortlisted.classList.add('active');
+      note.style.display = 'none';
+    }
+  }
+
+  // ── Custom Filter ──
+  let cfContext = 'hs'; // which screen the filter belongs to
+  let cfRuleCount = 0;
+
+  const CONDITIONS = [
+    { value: 'must_have',      label: 'Must have' },
+    { value: 'must_not_have',  label: 'Must not have' },
+    { value: 'more_than',      label: 'More than' },
+    { value: 'less_than',      label: 'Less than' },
+    { value: 'sort_by',        label: 'Sort by' },
+    { value: 'equals',         label: 'Equals' },
+  ];
+
+  const HS_FIELDS = [
+    { value: 'yoe',           label: 'Years of Experience' },
+    { value: 'college_tier',  label: 'College Tier' },
+    { value: 'fortune500',    label: 'Fortune 500 Company' },
+    { value: 'score',         label: 'AI Score' },
+    { value: 'salary',        label: 'Salary' },
+    { value: 'age',           label: 'Age' },
+    { value: 'location',      label: 'Location' },
+    { value: 'global_exp',    label: 'Global Team Experience' },
+    { value: 'startup_exp',   label: 'Startup Experience' },
+    { value: 'mgmt_exp',      label: 'Management Experience' },
+    { value: 'top_school',    label: 'Top 25 University' },
+    { value: 'mba',           label: 'MBA' },
+  ];
+
+  const IC_FIELDS = [
+    { value: 'test_score',    label: 'Test Score' },
+    { value: 'yoe',           label: 'Years of Experience' },
+    { value: 'resume_match',  label: 'Resume Match %' },
+    { value: 'salary',        label: 'Salary' },
+    { value: 'age',           label: 'Age' },
+    { value: 'sql_score',     label: 'SQL Sub-score' },
+    { value: 'ab_score',      label: 'A/B Testing Sub-score' },
+    { value: 'fortune500',    label: 'Fortune 500 Company' },
+    { value: 'location',      label: 'Location' },
+    { value: 'college_tier',  label: 'College Tier' },
+    { value: 'bootcamp',      label: 'Bootcamp Graduate' },
+    { value: 'python',        label: 'Python Experience' },
+  ];
+
+  // Conditions that need a text/number value input
+  const VALUE_CONDITIONS = new Set(['more_than','less_than','equals']);
+
+  let activeFilters = { hs: [], ic: [] };
+
+  function openCustomFilter(context) {
+    cfContext = context;
+    cfRuleCount = 0;
+    const list = document.getElementById('cf-rules-list');
+    list.innerHTML = '';
+    document.getElementById('cf-modal-sub').textContent =
+      context === 'hs'
+        ? 'Refine your High Stakes candidate list'
+        : 'Refine your IC Score Matrix';
+
+    // Pre-populate with one rule
+    addFilterRule();
+    document.getElementById('customFilterModal').classList.add('active');
+  }
+
+  function closeCustomFilter() {
+    document.getElementById('customFilterModal').classList.remove('active');
+  }
+
+  function addFilterRule() {
+    cfRuleCount++;
+    const fields = cfContext === 'hs' ? HS_FIELDS : IC_FIELDS;
+    const id = 'cf-rule-' + cfRuleCount;
+
+    const condOptions = CONDITIONS.map(c =>
+      `<option value="${c.value}">${c.label}</option>`
+    ).join('');
+    const fieldOptions = fields.map(f =>
+      `<option value="${f.value}">${f.label}</option>`
+    ).join('');
+
+    const rule = document.createElement('div');
+    rule.className = 'cf-rule';
+    rule.id = id;
+    rule.innerHTML = `
+      <div class="cf-rule-num">${cfRuleCount}</div>
+      <select class="cf-select" onchange="onConditionChange('${id}')">
+        ${condOptions}
+      </select>
+      <select class="cf-select">
+        ${fieldOptions}
+      </select>
+      <input class="cf-value-input" type="text" placeholder="value" style="display:none;">
+      <button class="cf-rule-delete" onclick="document.getElementById('${id}').remove()" title="Remove">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>`;
+    document.getElementById('cf-rules-list').appendChild(rule);
+  }
+
+  function onConditionChange(ruleId) {
+    const rule = document.getElementById(ruleId);
+    const cond = rule.querySelector('.cf-select').value;
+    const valInput = rule.querySelector('.cf-value-input');
+    valInput.style.display = VALUE_CONDITIONS.has(cond) ? '' : 'none';
+  }
+
+  function applyCustomFilters() {
+    const rules = document.getElementById('cf-rules-list').querySelectorAll('.cf-rule');
+    const fields = cfContext === 'hs' ? HS_FIELDS : IC_FIELDS;
+    const newFilters = [];
+
+    rules.forEach(rule => {
+      const selects = rule.querySelectorAll('.cf-select');
+      const condVal  = selects[0].value;
+      const condLabel = CONDITIONS.find(c => c.value === condVal)?.label || condVal;
+      const fieldVal  = selects[1].value;
+      const fieldLabel = fields.find(f => f.value === fieldVal)?.label || fieldVal;
+      const valueInput = rule.querySelector('.cf-value-input');
+      const value = valueInput && valueInput.style.display !== 'none' ? valueInput.value : null;
+
+      newFilters.push({ condLabel, fieldLabel, value });
+    });
+
+    activeFilters[cfContext] = newFilters;
+    renderActiveFilters(cfContext);
+    closeCustomFilter();
+  }
+
+  function renderActiveFilters(context) {
+    const container = document.getElementById(context + '-active-filters');
+    container.innerHTML = '';
+    activeFilters[context].forEach((f, i) => {
+      const label = value => `${f.condLabel} · ${f.fieldLabel}${f.value ? ' · ' + f.value : ''}`;
+      const chip = document.createElement('div');
+      chip.className = 'active-filter-chip';
+      chip.innerHTML = `
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+        ${label()}
+        <button onclick="removeFilter('${context}', ${i})" title="Remove">✕</button>`;
+      container.appendChild(chip);
+    });
+  }
+
+  function removeFilter(context, index) {
+    activeFilters[context].splice(index, 1);
+    renderActiveFilters(context);
+  }
+
+  function clearAllFilters() {
+    document.getElementById('cf-rules-list').innerHTML = '';
+    activeFilters[cfContext] = [];
+    renderActiveFilters(cfContext);
+    addFilterRule();
+  }
+
+  // ── Slider active-track highlight ──
+  function paintSlider(slider) {
+    const min = Number(slider.min || 0);
+    const max = Number(slider.max || 100);
+    const val = Number(slider.value || 0);
+    const pct = ((val - min) * 100) / (max - min || 1);
+    slider.style.background = `linear-gradient(to right, var(--accent) 0%, var(--accent) ${pct}%, var(--bg-card) ${pct}%, var(--bg-card) 100%)`;
+  }
+
+  document.querySelectorAll('.slider').forEach(slider => {
+    paintSlider(slider);
+    slider.addEventListener('input', () => paintSlider(slider));
+  });
+
+  // ── Init ──
+  selectMode('ic');
+  updateModeBanner();
+  updateProgressBar(1);
+</script>
+</body>
+</html>

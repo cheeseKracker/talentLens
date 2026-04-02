@@ -1,0 +1,33 @@
+**Wireframe: Screen 1 - Project Intake**
+
+[Mockup of Screen 1: Top bar with logo and profile. Large central text area labeled "Paste Job Description." Below it, a segmented control "Stake Level: [Low] [High]". Below that, input fields for "Job Title," "Department," "Salary Range," and "Location." A prominent button at the bottom: "Analyze Requirements."]
+
+---
+
+**Wireframe: Screen 2 - Requirement Analysis & Logic Tuner**
+
+[Mockup of Screen 2: Left column "Extracted Must-Haves" with bullet points (YoE, Key Skills). Central column "Logic & Bias Filters" with toggles for "Mask Name," "Mask Education Date," "Exclude Competitors" (input box below), and "Include Target Companies" (input box below). Right column "Weighting Sliders" (sliders for Experience, Pedigree, Skills). Button at bottom: "Define Vetting Questions."]
+
+---
+
+**Wireframe: Screen 3 - Vetting Questionnaire**
+
+[Mockup of Screen 3: Title: "Contextual Vetting Questions." A list of 3-5 editable text fields, each preceded by an AI icon. Examples: "[AI] Have you managed global teams?," "[AI] Scale handled (MAU)?". Recruiter can add/delete. Button: "Begin Candidate Sourcing."]
+
+---
+
+**Wireframe: Screen 4 - Sourcing & Sorting Dashboard**
+
+[Mockup of Screen 4: Title: "PM (Global Logistics) - Candidates." A sortable table with columns: "Rank," "Candidate Name," "Score," "Why? (AI Insight)," "YoE," "College Tier," "Salary." Filter sidebar on the left. Top row shows "Sarah Jenkins, Score: 96, Ex-Google, Tier 1, $190k." Button at bottom: "Shortlist Selected."]
+
+---
+
+**Wireframe: Screen 5 - Candidate Deep Dive**
+
+[Mockup of Screen 5: Split screen. Left: "Resume Preview" (placeholder). Right: "AI Scorecard" (score breakdown 96/100, weighted scores). Below that: "Gap Analysis" (Strengths/Weaknesses bullet points). Below that: "Suggested Outreach" (Text editor with generated message). Buttons: "Shortlist," "Reject," "Email Candidate."]
+
+---
+
+**Wireframe: Screen 6 - Happy Flow Success**
+
+[Mockup of Screen 6: A simple confirmation message overlaid on Screen 4. Text: "David Chen successfully shortlisted. Hiring Manager notified. Time saved: ~14 hours." A single "Close" or "View All Shortlists" button.]
